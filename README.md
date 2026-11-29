@@ -147,5 +147,5 @@ Les tests utilisent les vraies classes du jeu. Ils simulent le clavier et font a
 
 ## Présentation
 
-Le diaporama du reveal se trouve dans [presentation/](presentation/) : [get-a-job-reveal.pptx](presentation/get-a-job-reveal.pptx), avec les notes d'oral, sa version [PDF](presentation/get-a-job-reveal.pdf) et le [discours](presentation/DISCOURS.md).
-Les diapositives 1 à 14 présentent l'univers et les mécaniques du jeu complet. La diapositive 15 introduit cette version, qui sert à la démonstration.
+Le diaporama du reveal est réalisé sur Canva. Le dossier [presentation/](presentation/) en contient la version [PDF](presentation/get-a-job-reveal.pdf) et le [discours](presentation/DISCOURS.md), minuté diapositive par diapositive.
+Les diapositives 1 à 12 présentent le jeu développé : son univers, son ton et ses mécaniques. La diapositive 13 introduit cette version, jouée pendant la démonstration. Les diapositives 14 et 15 présentent sa conception et ses tests.

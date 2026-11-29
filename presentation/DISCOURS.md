@@ -1,132 +1,152 @@
 # GET A JOB : discours du reveal
 
-Présentation de 16 diapositives, prévue pour environ 9 min 40 s de parole, ce qui laisse une marge pour les pauses dans les 10 minutes du reveal.
-Les diapositives 1 à 14 présentent le jeu complet ; la diapositive 15 présente la version Lite, jouée pendant la démonstration.
+Quinze diapositives, environ 9 min 30 s de parole, plus la démonstration jouée par le jury.
 
-## 1. Vendredi, 23 h 40
+- Diapositives 1 à 12 : le reveal, environ 7 min 05.
+- Diapositive 13 : l'introduction de la démonstration, 45 s, puis la partie en direct.
+- Diapositives 14 et 15 : la conception et les tests, après la démo, environ 1 min 40.
 
-*0:30, cumul 0:30*
+Le texte de chaque diapositive est aussi dans les notes de l'orateur sur Canva.
 
-> Vendredi, 23 h 40. Il pleut sur le Kremlin-Bicêtre. Un jeune du quartier regarde une télé qui grésille. Il a trois mois de loyer en retard. Et en bas de chez lui, une multinationale rachète la rue, boutique après boutique.
+Fil conducteur : *le rêve de réussir, la réalité de se débrouiller*. L'avenue se monte comme une échelle. On présente d'abord le jeu développé, puis la nuit que le jury va jouer, puis la façon dont elle est construite.
 
-Repères : Ouverture sans « bonjour » ni « notre projet consiste à ». Laisser l'image deux secondes avant de parler. L'image est la première cinématique du jeu complet.
+---
 
-## 2. GET A JOB
+## 1. On nous a toujours dit… (0:30, cumul 0:30)
 
-*0:20, cumul 0:50*
+> On nous a toujours dit que pour réussir dans la vie, il fallait travailler. Alors on a pris le conseil au pied de la lettre : on en a fait un jeu.
+> Vendredi soir, 23 h 40, au Kremlin-Bicêtre. Un jeune homme regarde une télé qui grésille. Trois mois de loyer en retard, et une seule idée en tête : s'en sortir.
 
-> Il n'a pas de plan B. Il a un plan, tout court. Voici GET A JOB : partir de rien, monter l'avenue, et prendre la tour.
+Repères :
+- Laisser l'image deux secondes avant de parler.
+- Image : la première cinématique du jeu.
 
-Repères : Marquer une pause après le titre.
+## 2. GET A JOB. (0:25, cumul 0:55)
 
-## 3. Une avenue, de bas en haut
+> Voici GET A JOB. Une aventure urbaine en 2D, écrite en Java, avec une promesse simple : le rêve de réussir… et la réalité de se débrouiller.
+> Le titre, c'est la phrase qu'on répète à ceux qui n'ont pas encore de place : trouve-toi un travail. Notre héros va la prendre au mot.
 
-*0:35, cumul 1:25*
+## 3. Une ville comme les autres. Enfin, presque. (0:40, cumul 1:35)
 
-> Notre monde, c'est une avenue. L'avenue de Fontainebleau, réinventée : la nuit, la pluie, des passants qui vivent leur vie. On la remonte comme une échelle. En bas, le Maître Poulet, où il livre pour presque rien. Au milieu, le garage d'Omar, un labo, une épicerie. Tout en haut, la Krousty Corp. Plus il monte dans l'avenue, plus il monte dans la vie.
+> Notre ville, c'est une avenue. Elle est inspirée d'une vraie : l'avenue de Fontainebleau, au Kremlin-Bicêtre. Les commerces ont leurs habitudes, les habitants leurs problèmes, et les grandes entreprises leurs ambitions.
+> En bas, le Maître Poulet, le fast-food où tout commence. Au milieu, un garage, un labo, une épicerie. Tout en haut, la tour de la Krousty Corp.
+> L'avenue se remonte comme une échelle : plus le héros monte dans la rue, plus il monte dans la vie.
 
-Repères : Trois cartes de rue reliées (environ 13 400 pixels), avec des intérieurs derrière les portes. Ce n'est pas un monde ouvert continu : ne pas le présenter ainsi.
+Repères :
+- Ce sont trois cartes de rue qui s'enchaînent, avec des intérieurs derrière les portes. Ne pas présenter le jeu comme un monde ouvert continu.
+- Images : rendus du moteur de décor du jeu.
 
-## 4. La rue change de mains
+## 4. La croissance a parfois besoin de place. (0:40, cumul 2:15)
 
-*0:40, cumul 2:05*
+> Et puis il y a la Krousty Corp. Personne ne l'explique avec un narrateur : on la voit arriver. Un rideau baisse, puis un autre, et une affiche « Bientôt ici » les remplace. Dans le jeu, une passante le dit en une phrase : c'était un tabac, maintenant c'est « Bientôt ici : Krousty ».
+> Visuellement, on a une règle : tout est presque gris, et une seule couleur forte apparaît à la fois. L'orange, c'est la Krousty. Plus elle grandit, plus l'avenue devient orange.
 
-> La Krousty, c'est la menace. Personne ne l'explique avec un narrateur : on la voit arriver. Des rideaux qui baissent. Des affiches « Bientôt ici ». Et un soir, au comptoir du Maître Poulet, le téléphone sonne. Old Geto raccroche et lâche : « Mon grossiste. Il ne livre plus que la Krousty, maintenant. » C'est cette machine-là qui pousse tout le monde. Notre héros compris.
+Repères :
+- La citation est une réplique du jeu.
+- Le vert désigne la marchandise du labo, le rouge le héros quand il se bat.
+- Ne pas révéler qui dirige la Krousty.
 
-Repères : La réplique est celle de la mission 1.2, telle qu'elle s'affiche dans le jeu. Ne pas révéler qui dirige la Krousty.
+## 5. Il a un plan. Sa banque, un avis différent. (0:40, cumul 2:55)
 
-## 5. Il parle peu, il planifie tout
+> Notre héros n'a pas de nom, et on ne raconte pas son passé. Il est seul, parti de rien. Il parle peu, il planifie tout, et il vit selon un code de samouraï qu'il a appris seul dans un livre.
+> Son ambition : inscrire son nom dans la légende. Sa réalité : la troisième relance de la régie. Trois mois de loyer en retard, cent vingt euros, et le courant coupé s'il ne paie pas avant le 5.
+> Il a un plan. Sa banque, un avis différent.
 
-*0:40, cumul 2:45*
+Repères :
+- La relance est le message de la régie dans le prologue.
+- Le livre est le Hagakure.
 
-> Lui n'a pas de nom. On ne raconte pas son passé : on le découvre à ce qu'il fait. Il parle peu, mais il planifie tout. Il s'est construit un code tout seul, en lisant le Hagakure, le livre des samouraïs. Au départ, il livre pour le Maître Poulet. Ce qu'il veut : de l'argent, d'abord. Puis ne plus dépendre de personne.
+## 6. Ici, tout le monde a quelque chose à vendre. (0:45, cumul 3:40)
 
-Repères : Portrait tiré de la cinématique d'introduction. Références possibles si la question vient : Ghost Dog pour le samouraï solitaire, le jeune Vito Corleone pour l'ascension.
+> Dans cette avenue, tout le monde a quelque chose à vendre. Youngssef, un gamin du quartier, lui prête son scooter pour une soirée de livraisons… puis il le loue. Old Geto, le patron du Maître Poulet, paie les livreurs du quartier, et il compte large pour lui. Omar, le garagiste, paie toujours « demain ». Gero, le chimiste, travaille pour qui le paie et ne fait jamais crédit.
+> C'est comme ça qu'on découvre le jeu : en rendant service. On marche, on entre dans les commerces, on parle, et chaque rencontre ouvre une nouvelle porte de l'avenue.
 
-## 6. Une petite chance, un soir de pluie
+Repère : les descriptions reprennent les fiches personnages du jeu.
 
-*0:45, cumul 3:30*
+## 7. « Toi, t'es livreur. Tu resteras livreur. » (0:35, cumul 4:15)
 
-> Tout commence par une petite chance. Youngssef, le petit du banc, ne peut pas assurer ses livraisons ce soir : il lui laisse son scooter et deux commandes. Le héros passe au comptoir ; Old Geto ne le connaît pas. Il livre Tata Lili, au numéro 9. Elle paie douze euros. Personne ne dit merci. C'est notre règle d'écriture : la vie est ingrate. Et c'est comme ça qu'on découvre les mécaniques : le scooter, les portes, les dialogues. Une seule touche pour agir, et la rue répond.
+> Trois semaines de livraisons plus tard, il réclame sa part. Et son patron le remet à sa place : « Toi, t'es livreur. Tu resteras livreur. »
+> Le rêve de réussite a ses petites conditions. Lui répond en deux mots : « C'est fini. »
+> Ce qu'il dit, le jeu s'en souvient : les réponses choisies dans les dialogues changent la suite.
 
-Repères : Mission 1.1 du jeu complet. La touche d'action est E ; ensuite, Youngssef loue son scooter (5 € les trois minutes).
+Repère : mission 1.4, « Le plafond ». Les répliques sont celles du jeu.
 
-## 7. Chacun ne dit que ce qu'il sait
+## 8. Il faut bien payer les factures. (0:45, cumul 5:00)
 
-*0:35, cumul 4:05*
+> À l'acte 2, il devient son propre patron. Il reprend une épicerie, il recrute les petits du quartier, et son bureau tient dans sa poche.
+> Sur son téléphone, ses gars lui écrivent. Il paie le loyer depuis la banque : deux mois de retard, et la régie coupe le courant. Il confie les opérations à son équipe, et il choisit combien il les paie : radin, juste, ou avec une prime.
+> Et l'ironie, c'est que le livreur d'hier est devenu le patron d'aujourd'hui. Youngssef le lui dit en face : personne ne bosse gratos, et si tu es radin, on s'en souviendra.
 
-> L'avenue est peuplée de gens qui ont leur propre vie. Dans le métro, une femme à l'écharpe rouge. Omar, le garagiste, qui paie toujours « demain ». Bidoche, le boucher de Crimée. Gero, le chimiste, qui travaille pour qui le paie. Une règle : un personnage ne dit que ce qu'il peut savoir. Et à chaque échange, le joueur choisit sa réponse. La suite s'en souvient.
+Repère : chaque membre de l'équipe a une fiabilité et une confiance ; la confiance baisse s'il est mal payé.
 
-Repères : Les choix posent des drapeaux dans la progression, relus plus tard par le scénario (par exemple : donner sa part à Youngssef, ou non).
+## 9. Et quelques problèmes à régler en chemin. (0:40, cumul 5:40)
 
-## 8. Un jour, il réclame sa part
+> Et puis il y a les problèmes à régler en chemin. Pour faire tourner son affaire, il faut aller chercher la marchandise très loin. Le jeu change alors de point de vue : la route, vue de dessus, contre la montre, en évitant les camions et les nids-de-poule. Là-bas, il faut récolter avant que le soleil ne se lève : c'est le seul moment où la lumière devient chaude.
+> Et quand ça tourne mal, on se bat. Le combat n'est jamais le but du jeu : c'est le prix de ses choix. Si la bagarre est perdue, pas d'écran de fin : l'histoire encaisse la défaite et continue.
 
-*0:30, cumul 4:35*
+Repères :
+- La route et la récolte viennent de la mission 2.4, le combat de la mission 2.7.
+- Ne pas détailler les touches.
 
-> Trois semaines de livraisons plus tard, il réclame sa part. Old Geto le remet à sa place : « Toi, t'es livreur. » Alors il dit simplement : « C'est fini. » C'est la fin de l'acte 1, et le jeu change d'échelle. Il ne va plus travailler pour quelqu'un. Il va monter sa propre affaire.
+## 10. Une aventure urbaine indépendante, à l'humour mordant. (0:35, cumul 6:15)
 
-Repères : Mission 1.4, « Le plafond ». Image : le gros plan de la cinématique.
+> Alors, quel jeu vend-on ? Pas un GTA indépendant, ni un simulateur de vie. GET A JOB est une aventure urbaine indépendante, avec un humour mordant : on explore un quartier, on rencontre des personnages, on progresse, et on rit de situations qu'on reconnaît.
+> Pour situer le ton : l'ironie de Shakedown: Hawaii, les combines de The Big Con, et un propos porté par les personnages, comme dans Disco Elysium.
+> Notre public, on le voit chez les amateurs de jeux indépendants, de satire, d'aventures urbaines et de pixel art. C'est une hypothèse : nous n'avons pas encore de données de joueurs pour la confirmer.
 
-## 9. Son bureau tient dans un téléphone
+## 11. Gravir les échelons. Ou trouver une autre échelle. (0:35, cumul 6:50)
 
-*0:45, cumul 5:20*
+> Où en est le jeu ? Aujourd'hui, douze missions sont jouables de bout en bout : le prologue et les deux premiers actes. Les actes trois à sept sont scénarisés : la vendetta, la guerre du garage, les bureaux de la Krousty, et la tour. Leurs lieux existent déjà dans le jeu, dessinés, mais leurs portes restent fermées.
+> Et tout en haut de la tour, quelqu'un l'attend depuis le début.
 
-> À l'acte 2, son bureau, c'est son téléphone. Ticket lui écrit : « C'est réglé. » Dans la banque, il paie le loyer ; deux mois de retard, et la régie coupe le courant. Dans les affaires, il confie une opération à l'un des siens, et choisit combien il le paie : radin, juste, ou avec une prime. Dans l'équipe, chacun a sa fiabilité et sa confiance. Le téléphone n'est pas un menu : c'est là qu'il prend ses décisions.
-
-Repères : Sept applications dans le jeu complet : messages, banque, affaires, équipe, annonces, boutique, contacts. Captures faites sur une partie de la mission 2.7.
-
-## 10. Puis le mois défile
-
-*0:30, cumul 5:50*
-
-> Il reprend l'épicerie de Papy Bocal. Il recrute les petits du banc : Youngssef, Savon, Ticket. Pendant qu'il agit, eux travaillent. Puis le mois défile, jour après jour. Ce bilan n'est pas inventé à la fin : chaque euro vient d'une opération qui a vraiment eu lieu, réussie ou ratée.
-
-Repères : Les chiffres affichés dépendent de la partie : ne pas les annoncer comme des constantes.
-
-## 11. Une RS6 volée, le soleil pour chrono
-
-*0:35, cumul 6:25*
-
-> Pour faire tourner l'affaire, il faut aller chercher la marchandise loin. Il prend la RS6 d'Omar, et le jeu change de point de vue : vue de dessus, de nuit, jusqu'à l'endroit qu'on appelle Namek. Il faut ramasser l'essence, éviter les camions, les nids-de-poule, les chèvres. Et là-bas, récolter avant que le soleil brûle les plants. C'est le seul moment du jeu où la lumière devient chaude.
-
-Repères : Mission 2.4. Si la voiture casse, tombe en panne ou sort de la piste, on reprend au début du tronçon. La récolte est chronométrée : « Trop tard. On recommence. »
-
-## 12. Le combat n'est pas le but
-
-*0:40, cumul 7:05*
-
-> Et quand ça tourne mal, on se bat. Le combat n'est pas le but du jeu : c'est le prix de ses choix. Devant son épicerie, la bande de Geto l'attend. Une touche suffit pour attaquer : de loin, s'il a une arme à feu, il tire ; de près, il frappe. Pour ceux qui veulent aller plus loin : la garde, le contre au bon moment, l'esquive. Et si la bagarre est perdue, pas d'écran de fin : l'histoire encaisse la défaite et continue.
-
-Repères : Mission 2.7. Commandes du jeu complet : A attaque, X garde et contre, C esquive. Cinq styles d'adversaires : bagarreur, sabreur, tireur, brute, aliens.
-
-## 13. Presque gris, une seule couleur à la fois
-
-*0:35, cumul 7:40*
-
-> Visuellement, une règle simple : tout est presque gris, et une seule couleur forte apparaît à la fois. L'orange, c'est la Krousty et le pouvoir. Le vert, l'argent sale du labo. Le rouge, le héros quand il se bat. Et l'aube de Namek, le seul moment chaud. Du pixel art en 480 par 270, avec des décors et des personnages dessinés par des programmes que nous avons écrits.
-
-Repères : Exceptions à citer si la question vient : une partie des sons provient d'OpenGameArt (crédités) et les voitures de la route du Racing Pack de Kenney (CC0).
-
-## 14. Jusqu'en haut de la tour
-
-*0:40, cumul 8:20*
-
-> Aujourd'hui, le prologue et les actes 1 et 2 sont jouables de bout en bout : douze missions. Les actes 3 à 7 sont écrits : la vendetta contre le Maître Poulet, la guerre du garage, l'infiltration dans les bureaux de la Krousty, et la tour. Ces lieux, vous les voyez ici : ils existent déjà dans le jeu, dessinés, mais encore fermés. Et tout en haut, dans le dernier bureau, quelqu'un l'attend depuis le début.
-
-Repères : Bien séparer ce qui est jouable et ce qui est écrit. Garder le secret du dernier bureau.
-
-## 15. Ce soir, c'est vous qui livrez
-
-*1:00, cumul 9:20*
-
-> Pour cette démonstration, nous avons fait un choix. Plutôt que de vous montrer un morceau du grand jeu, nous avons écrit une version recentrée : GET A JOB, le temps d'une nuit. Elle reprend l'avenue, le Maître Poulet et le héros, et se concentre sur les fondamentaux d'un jeu 2D : la boucle de jeu, les déplacements, les collisions, les ennemis, la victoire et la défaite. Le principe : trois livraisons, cent vingt euros avant six heures du matin. Des racketteurs visent les livreurs : on les frappe, ou on change de trottoir. Le téléphone, le scooter, l'équipe et Namek appartiennent au jeu complet : ils ne sont pas dans la démo. Les commandes tiennent en une ligne : les flèches pour marcher, Espace pour frapper.
-
-Repères : Version Lite : 40 € par livraison, un racketteur de plus après chaque livraison, un racketteur qui attrape le héros lui prend une vie et le sac. Défaites : plus de vies, ou 6 h qui sonne.
-
-## 16. À vous de jouer
-
-*0:20, cumul 9:40*
-
-> GET A JOB. Une avenue, un loyer, une tour à prendre. À vous de jouer.
-
-Repères : Lancer la version Lite depuis l'écran titre, puis passer le clavier au jury.
+Repères :
+- Jeu développé : 60 classes Java, environ 18 000 lignes, plus de 200 tests JUnit.
+- Garder le secret du dernier bureau.
+
+## 12. GET A JOB. Bon courage. (0:15, cumul 7:05)
+
+> GET A JOB. Bon courage. Parce qu'au fond, trouver sa place dans cette ville, c'est déjà tout un travail.
+
+## 13. Ce soir, c'est vous qui livrez. (0:45, cumul 7:50, puis démo)
+
+> Et maintenant, c'est vous qui allez travailler. Pour la démonstration, nous avons isolé la première nuit du jeu dans une version courte et complète, jouable du début à la fin en moins de quatre minutes.
+> L'offre est simple. Poste : livreur de nuit, en bas de l'avenue. Quarante euros la livraison. Objectif : cent vingt euros avant six heures du matin, pour payer le loyer. Conditions : des racketteurs visent les livreurs ; vous pouvez les frapper, ou changer de trottoir. Avantages : aucun.
+> Prise de poste immédiate.
+
+Repères :
+- Lancer la démo depuis l'écran titre avec Entrée, puis passer le clavier au jury.
+- Règles vérifiées dans le code :
+  - le livreur a 3 vies ;
+  - un racketteur qui l'attrape lui prend une vie et le sac, et il faut retourner au comptoir ;
+  - un racketteur de plus arrive après chaque livraison ;
+  - la nuit dure 3 min 30 ;
+  - Échap met le jeu en pause.
+- Le téléphone, le scooter et l'équipe appartiennent au jeu développé, pas à cette démo. Le dire seulement si on le demande.
+
+## 14. Une nuit, écrite en objets. (1:00, après la démo)
+
+> Ce que vous venez de jouer tient en peu de classes, et chacune a un rôle clair.
+> Tout ce qui vit dans l'avenue hérite d'une classe abstraite, Entite. Tout ce qui marche hérite de Personnage, qui gère la marche, les collisions et l'animation. Le joueur, le racketteur et le client ne diffèrent que par leur façon de décider et de se montrer. Le niveau les met à jour par polymorphisme, sans savoir qui est qui.
+> Les écrans suivent le patron State : le jeu délègue à l'écran courant, titre, récit ou partie. Le racketteur est une petite machine à états : il patrouille, il poursuit quand il voit le livreur à moins de 110 pixels, et un coup de poing l'étourdit deux secondes.
+> Et surtout, les règles de la nuit, dans la classe Tournee, ne connaissent pas l'affichage. C'est ce qui nous permet de les tester sans ouvrir de fenêtre.
+
+Repères :
+- Détails dans UML.md : diagrammes de classes, d'états et de séquence, et tableau des patrons.
+- Où trouver chaque patron :
+  - Game Loop : `Jeu.tour()` ;
+  - Update Method : `Entite.mettreAJour` ;
+  - Template Method : `Entite.dessiner` et `image()` ;
+  - Observer : `Clavier` ;
+  - cache d'images : `Ressources.image`.
+
+## 15. Les règles se vérifient sans ouvrir de fenêtre. (0:40)
+
+> Et comme les règles ne dépendent pas de l'affichage, on les teste sans ouvrir de fenêtre. La démo a quinze tests JUnit : les déplacements et les collisions, le combat, et toutes les règles de la nuit, la paie, la victoire, la défaite à six heures ou sans vies. Une seule commande les lance tous.
+> Le jeu développé en a plus de deux cents, dont un joueur automatique qui termine les douze missions en appuyant sur les touches, comme un vrai joueur.
+> Tout est documenté : les diagrammes UML, le README, un guide du code et la Javadoc. Merci, nous sommes prêts pour vos questions.
+
+Repères :
+- Tests de la démo : `DeplacementTest` (5), `CombatTest` (4) et `TourneeTest` (6).
+- Commande : `bash tester.sh`.
+- Le jeu développé a 204 tests, listés dans son LISEZMOI. `ParcoursTest` est le joueur automatique.
+- Il n'y a pas de CI distante : l'automatisation passe par le script.
