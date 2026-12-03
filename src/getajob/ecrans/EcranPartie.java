@@ -148,10 +148,12 @@ public class EcranPartie extends Ecran {
         g.drawString(tournee.objectif(), 56, 15);
         g.setColor(BLANC);
         String argent = joueur.argent() + " / " + Tournee.LOYER + " €";
-        g.drawString(argent, Jeu.LARGEUR - 70 - g.getFontMetrics().stringWidth(argent), 15);
-        for (int i = 0; i < Joueur.VIES_AU_DEPART; i++) {           // les vies : des petits carrés, rouges ou éteints
+        int viesAuDepart = joueur.viesAuDepart();
+        int debutDesVies = Jeu.LARGEUR - 10 - viesAuDepart * 14;    // les vies sont calées à droite
+        g.drawString(argent, debutDesVies - 18 - g.getFontMetrics().stringWidth(argent), 15);
+        for (int i = 0; i < viesAuDepart; i++) {                    // les vies : des petits carrés, rouges ou éteints
             g.setColor(i < joueur.vies() ? new Color(224, 74, 58) : new Color(70, 74, 88));
-            g.fillRect(Jeu.LARGEUR - 52 + i * 14, 7, 9, 9);
+            g.fillRect(debutDesVies + i * 14, 7, 9, 9);
         }
         String message = tournee.message();
         if (!message.isEmpty()) {

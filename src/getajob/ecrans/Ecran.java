@@ -2,6 +2,7 @@ package getajob.ecrans;
 
 import java.awt.Color;
 import java.awt.Graphics2D;
+import java.awt.event.KeyEvent;
 
 import getajob.moteur.Clavier;
 import getajob.moteur.Jeu;
@@ -33,5 +34,34 @@ public abstract class Ecran {
         int largeur = g.getFontMetrics().stringWidth(texte);
         g.setColor(couleur);
         g.drawString(texte, (Jeu.LARGEUR - largeur) / 2, y);
+    }
+
+    /** Le fond des menus : l'avenue, décalée de defilement pixels, sous un voile sombre. */
+    protected static void dessinerFond(Graphics2D g, double defilement) {
+        g.drawImage(Ressources.image("avenue"), -(int) defilement, 0, null);
+        g.setColor(new Color(18, 20, 28, 150));
+        g.fillRect(0, 0, Jeu.LARGEUR, Jeu.HAUTEUR);
+    }
+
+    /** Monte ou descend d'une ligne dans un menu de nombre lignes ; après la dernière, on revient à la première. */
+    protected static int choisir(int choix, int nombre, Clavier clavier) {
+        if (clavier.vientDAppuyer(KeyEvent.VK_UP, KeyEvent.VK_Z, KeyEvent.VK_W)) {
+            return (choix + nombre - 1) % nombre;
+        }
+        if (clavier.vientDAppuyer(KeyEvent.VK_DOWN, KeyEvent.VK_S)) {
+            return (choix + 1) % nombre;
+        }
+        return choix;
+    }
+
+    /** Les lignes d'un menu, centrées, à partir de la hauteur y : la ligne choisie en orange, entre deux chevrons. */
+    protected static void dessinerChoix(Graphics2D g, String[] lignes, int choix, int y) {
+        for (int i = 0; i < lignes.length; i++) {
+            if (i == choix) {
+                ecrireAuCentre(g, "> " + lignes[i] + " <", y + i * 20, 15, ORANGE);
+            } else {
+                ecrireAuCentre(g, lignes[i], y + i * 20, 15, BLANC);
+            }
+        }
     }
 }

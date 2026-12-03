@@ -10,6 +10,63 @@ Un beat'em up de rue vu de trois quarts, mêlé à un jeu de livraison contre la
 
 ---
 
+## Lancer le jeu
+
+Il suffit d'un **JDK 17 ou plus récent**. Le jeu n'utilise aucune bibliothèque externe ; JUnit sert uniquement aux tests.
+Les commandes se lancent depuis la racine du projet :
+
+```bash
+bash lancer.sh      # compile le jeu puis l'ouvre
+bash tester.sh      # compile le jeu et les tests, puis lance les 17 tests JUnit
+```
+
+Dans VS Code, avec l'extension *Extension Pack for Java*, F5 lance le jeu.
+
+---
+
+## Où trouver quoi
+
+```
+get-a-job-lite/
+│
+├── README.md          ← vous êtes ici
+├── lancer.sh          compile et lance le jeu
+├── tester.sh          compile et lance les tests
+│
+├── src/getajob/       LE CODE DU JEU
+│   ├── Main.java      point d'entrée : ouvre la fenêtre et démarre le jeu
+│   ├── moteur/        la mécanique de base, indépendante de l'histoire
+│   ├── entites/       les personnages de l'avenue
+│   ├── monde/         le niveau et les règles de la nuit
+│   └── ecrans/        titre, récit, partie
+│
+├── tests/getajob/     LES TESTS (mêmes packages que le code testé)
+│
+├── ressources/        CE QUE LE JEU CHARGE AU LANCEMENT
+│   ├── images/        décor de l'avenue et sprites des personnages
+│   ├── sons/          effets sonores
+│   ├── polices/       police Barlow Condensed et sa licence
+│   └── obstacles.txt  rectangles au sol infranchissables
+│
+├── docs/              DOCUMENTATION
+│   ├── UML.md                diagrammes de classes, d'états et de séquence
+│   └── get-a-job-reveal.pdf  diaporama de la présentation
+│
+├── lib/               JUnit 5, utilisé seulement par tester.sh
+└── .vscode/           configuration de VS Code (F5 et tâches)
+```
+
+| Package | Rôle | Classes |
+|---|---|---|
+| `moteur` | Boucle de jeu, clavier, caméra, animation, chargement des fichiers | `Jeu`, `Clavier`, `Camera`, `Animation`, `Ressources`, `Reglages` |
+| `entites` | Tout ce qui vit dans l'avenue | `Entite`, `Personnage`, `Joueur`, `Ennemi`, `Client` |
+| `monde` | Où sont les choses, et les règles de la nuit | `Niveau`, `Tournee` |
+| `ecrans` | Les états du jeu, un écran à la fois | `Ecran`, `EcranTitre`, `EcranReglages`, `EcranRecit`, `EcranPartie` |
+
+Chaque package contient un `package-info.java` qui résume son rôle.
+
+---
+
 ## Le jeu
 
 **Objectif** : prendre une commande au Maître Poulet, la livrer au client, être payé. Trois fois.
@@ -38,52 +95,9 @@ Face à un racketteur, deux possibilités :
 |---|---|
 | Flèches, ZQSD ou WASD | Marcher (le long de l'avenue, et en profondeur vers les façades ou la chaussée) |
 | Espace | Coup de poing |
-| Entrée | Valider (titre, récits) |
+| Flèches haut et bas | Choisir dans les menus (titre, réglages) |
+| Entrée | Valider (menus, récits) |
 | Échap | Pause ; pendant la pause, Q pour abandonner |
-
----
-
-## Installation et lancement
-
-Le projet n'a besoin que d'un **JDK 17 ou plus récent**. Il n'utilise aucune bibliothèque externe ; JUnit sert uniquement aux tests.
-
-```bash
-bash lancer.sh      # compile dans build/ puis ouvre le jeu
-bash tester.sh      # compile le jeu et les tests, puis lance les 15 tests JUnit
-```
-
-Dans VS Code, avec l'extension *Extension Pack for Java*, les tâches « Lancer le jeu » et « Lancer les tests » sont configurées, et F5 lance le jeu.
-
----
-
-## Organisation du projet
-
-```
-.
-├── src/getajob/
-│   ├── Main.java          point d'entrée : crée la fenêtre et démarre le jeu
-│   ├── moteur/            boucle de jeu, clavier, caméra, animation, chargement des ressources
-│   ├── entites/           tout ce qui vit dans la rue : le joueur, les racketteurs, les clients
-│   ├── monde/             le niveau (décor, obstacles, entités) et les règles de la nuit
-│   └── ecrans/            les états du jeu : titre, récit, partie
-├── tests/getajob/         tests JUnit, rangés dans les mêmes packages que les classes testées
-├── ressources/
-│   ├── images/            décor et sprites
-│   ├── sons/              effets sonores
-│   ├── polices/           police Barlow Condensed (licence OFL fournie)
-│   └── obstacles.txt      rectangles au sol que les personnages ne peuvent pas traverser
-├── lib/                   JUnit 5 (console standalone), pour les tests uniquement
-├── lancer.sh, tester.sh   compilation, lancement et tests
-├── presentation/          diaporama du reveal, version PDF et discours
-└── UML.md                 diagrammes UML du projet
-```
-
-| Package | Classes |
-|---|---|
-| `moteur` | `Jeu`, `Clavier`, `Camera`, `Animation`, `Ressources` |
-| `entites` | `Entite`, `Personnage`, `Joueur`, `Ennemi`, `Client` |
-| `monde` | `Niveau`, `Tournee` |
-| `ecrans` | `Ecran`, `EcranTitre`, `EcranRecit`, `EcranPartie` |
 
 ---
 
@@ -99,7 +113,8 @@ Entite (abstraite)               position au sol, zone de contact, dessin
      └─ Client                   attend sa commande et se tourne vers le joueur
 
 Ecran (abstraite)                un état du jeu : mettreAJour + dessiner
- ├─ EcranTitre
+ ├─ EcranTitre                   menu : jouer, réglages, quitter
+ ├─ EcranReglages                son, difficulté (nombre de vies), taille de la fenêtre
  ├─ EcranRecit                   texte ligne par ligne : introduction et fins
  └─ EcranPartie                  possède le Niveau, la Tournee et la Camera
 ```
@@ -111,7 +126,7 @@ Les responsabilités sont séparées :
 
 Les règles ne dépendent pas de l'affichage : elles sont testées sans ouvrir de fenêtre.
 
-Les diagrammes de classes, d'états et de séquence sont dans **[UML.md](UML.md)**.
+Les diagrammes de classes, d'états et de séquence sont dans **[docs/UML.md](docs/UML.md)**.
 
 ---
 
@@ -139,6 +154,7 @@ Les diagrammes de classes, d'états et de séquence sont dans **[UML.md](UML.md)
 |---|---|---|
 | `DeplacementTest` | 5 | Vitesse, immobilité, obstacle, glissement le long d'un obstacle, bords de la rue |
 | `CombatTest` | 4 | Ronde, poursuite, coup de poing qui étourdit, héros attrapé |
+| `ReglagesTest` | 2 | La difficulté décide du nombre de vies (5, 3 ou 2), et passe de l'une à l'autre en boucle |
 | `TourneeTest` | 6 | Début de la nuit, paiement d'une livraison, client non payé sans commande, victoire, défaite à 6 h, défaite sans vies |
 
 Les tests utilisent les vraies classes du jeu. Ils simulent le clavier et font avancer le temps par pas de 1/60 s, comme la boucle de jeu.
@@ -147,5 +163,5 @@ Les tests utilisent les vraies classes du jeu. Ils simulent le clavier et font a
 
 ## Présentation
 
-Le diaporama du reveal est réalisé sur Canva. Le dossier [presentation/](presentation/) en contient la version [PDF](presentation/get-a-job-reveal.pdf), le [discours](presentation/DISCOURS.md), minuté diapositive par diapositive, et une [note sur le propos du jeu](presentation/PROPOS.md).
+Le diaporama du reveal, réalisé sur Canva, est dans [docs/get-a-job-reveal.pdf](docs/get-a-job-reveal.pdf).
 Les diapositives 1 à 12 présentent le jeu développé : son univers, son ton et ses mécaniques. La diapositive 13 introduit cette version, jouée pendant la démonstration. Les diapositives 14 et 15 présentent sa conception et ses tests.

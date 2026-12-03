@@ -46,7 +46,7 @@ classDiagram
 
     class Joueur {
         +double VITESSE$
-        +int VIES_AU_DEPART$
+        -int viesAuDepart
         -int vies
         -int argent
         -boolean commande
@@ -134,13 +134,13 @@ classDiagram
     class Jeu {
         +int LARGEUR$
         +int HAUTEUR$
-        +int ZOOM$
         -Timer boucle
         -Ecran ecran
         -long dernierTour
         +demarrer() void
         -tour() void
         +changerEcran(Ecran nouveau) void
+        +ajusterFenetre() void
         #paintComponent(Graphics g) void
     }
 
@@ -162,10 +162,21 @@ classDiagram
         +mettreAJour(double dt, Clavier clavier) void*
         +dessiner(Graphics2D g) void*
         #ecrireAuCentre(Graphics2D g, String texte, int y, float taille, Color couleur)$
+        #dessinerFond(Graphics2D g, double defilement)$
+        #choisir(int choix, int nombre, Clavier clavier) int$
+        #dessinerChoix(Graphics2D g, String[] lignes, int choix, int y)$
     }
 
     class EcranTitre {
         -double defilement
+        -int choix
+        -commencer() void
+        +mettreAJour(double dt, Clavier clavier) void
+        +dessiner(Graphics2D g) void
+    }
+
+    class EcranReglages {
+        -int choix
         +mettreAJour(double dt, Clavier clavier) void
         +dessiner(Graphics2D g) void
     }
@@ -231,6 +242,25 @@ classDiagram
         +x() int
     }
 
+    class Reglages {
+        <<utility>>
+        -boolean son$
+        -Difficulte difficulte$
+        -int zoom$
+        +basculerSon() void$
+        +choisirDifficulte(Difficulte d) void$
+        +changerTaille() void$
+    }
+
+    class Difficulte {
+        <<enumeration>>
+        FACILE
+        NORMAL
+        DIFFICILE
+        +vies() int
+        +suivante() Difficulte
+    }
+
     class Ressources {
         <<utility>>
         -Map~String,BufferedImage~ IMAGES$
@@ -245,6 +275,7 @@ classDiagram
     Ecran <|-- EcranTitre
     Ecran <|-- EcranRecit
     Ecran <|-- EcranPartie
+    Ecran <|-- EcranReglages
 
     Main ..> Jeu : crée
     Jeu *-- "1" Clavier
@@ -260,6 +291,10 @@ classDiagram
     Niveau *-- "*" Ennemi
     Niveau *-- "3" Client
     Niveau ..> Ressources : décor, obstacles
+    Reglages ..> Difficulte
+    EcranReglages ..> Reglages : modifie
+    Joueur ..> Reglages : vies au départ
+    Ressources ..> Reglages : son coupé ?
 ```
 
 **Points clés :**
@@ -279,8 +314,10 @@ classDiagram
 ```mermaid
 stateDiagram-v2
     [*] --> Titre
-    Titre --> Intro : Entrée
-    Titre --> [*] : Échap (quitter)
+    Titre --> Intro : JOUER
+    Titre --> Reglages : RÉGLAGES
+    Reglages --> Titre : RETOUR ou Échap
+    Titre --> [*] : QUITTER ou Échap
     Intro --> Partie : Entrée
 
     state "Partie (EcranPartie)" as Partie {
@@ -297,7 +334,8 @@ stateDiagram-v2
     FinPlusDeVies --> Titre : Entrée
     FinTropTard --> Titre : Entrée
 
-    Titre : EcranTitre
+    Titre : EcranTitre (menu)
+    Reglages : EcranReglages
     Intro : EcranRecit (la nuit commence)
     FinVictoire : EcranRecit (le loyer est payé)
     FinPlusDeVies : EcranRecit (sur le trottoir)
@@ -390,7 +428,7 @@ sequenceDiagram
 |---|---|---|
 | **Game Loop** | `Jeu.tour()` | Une boucle à pas de temps mesuré (`dt`) : le jeu va à la même vitesse sur toutes les machines. |
 | **Update Method** | `Entite.mettreAJour`, appelée par `Niveau.mettreAJour` | Chaque entité sait se mettre à jour elle-même. Le niveau les parcourt sans savoir qui est qui. |
-| **State** | `Ecran` et ses trois sous-classes, `Jeu.changerEcran` | `Jeu` délègue à l'écran courant. Ajouter un écran, c'est ajouter une classe, sans toucher à `Jeu`. |
+| **State** | `Ecran` et ses quatre sous-classes, `Jeu.changerEcran` | `Jeu` délègue à l'écran courant. Ajouter un écran, c'est ajouter une classe, sans toucher à `Jeu`. |
 | **Machine à états (enum)** | `Ennemi.Etat`, `Tournee.Etape` | La version simple du State : un `enum` et un `switch`, suffisante tant que chaque état reste court. |
 | **Template Method** | `Entite.dessiner` appelle `image()`, abstraite | Le dessin est le même pour tous. Seule l'image change : la marche, le coup de poing, le choc. |
 | **Observer** | `Clavier extends KeyAdapter`, branché par `addKeyListener` | Swing prévient le `Clavier` à chaque touche. Le jeu lit ensuite l'état du clavier une fois par tour. |

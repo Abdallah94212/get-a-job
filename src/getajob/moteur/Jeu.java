@@ -4,8 +4,10 @@ import java.awt.Dimension;
 import java.awt.Graphics2D;
 import java.awt.Graphics;
 import java.awt.RenderingHints;
+import java.awt.Window;
 import java.awt.image.BufferedImage;
 import javax.swing.JPanel;
+import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 
 import getajob.ecrans.Ecran;
@@ -21,12 +23,11 @@ import getajob.ecrans.EcranTitre;
  *   4. on redessine.
  * Tout se passe dans le même fil (celui de Swing) : pas de problème de partage de données entre fils.
  *
- * Le jeu dessine dans une petite image de 480 x 270 pixels, agrandie 3 fois sans lissage : c'est le pixel art.
+ * Le jeu dessine dans une petite image de 480 x 270 pixels, agrandie sans lissage (x2 ou x3 selon les réglages) : c'est le pixel art.
  */
 public class Jeu extends JPanel {
     public static final int LARGEUR = 480;
     public static final int HAUTEUR = 270;
-    public static final int ZOOM = 3;
 
     private final BufferedImage image = new BufferedImage(LARGEUR, HAUTEUR, BufferedImage.TYPE_INT_RGB);
     private final Clavier clavier = new Clavier();
@@ -35,7 +36,7 @@ public class Jeu extends JPanel {
     private long dernierTour;
 
     public Jeu() {
-        setPreferredSize(new Dimension(LARGEUR * ZOOM, HAUTEUR * ZOOM));
+        ajusterFenetre();
         setFocusable(true);
         addKeyListener(clavier);
         ecran = new EcranTitre(this);
@@ -62,6 +63,16 @@ public class Jeu extends JPanel {
         ecran = nouveau;
     }
 
+    /** Donne à la zone de jeu la taille choisie dans les réglages, puis redimensionne et recentre la fenêtre. */
+    public void ajusterFenetre() {
+        setPreferredSize(new Dimension(LARGEUR * Reglages.zoom(), HAUTEUR * Reglages.zoom()));
+        Window fenetre = SwingUtilities.getWindowAncestor(this);
+        if (fenetre != null) {                        // au démarrage, le jeu n'est pas encore dans la fenêtre
+            fenetre.pack();
+            fenetre.setLocationRelativeTo(null);
+        }
+    }
+
     public Clavier clavier() {
         return clavier;
     }
@@ -74,6 +85,6 @@ public class Jeu extends JPanel {
         pinceau.dispose();
         Graphics2D ecranReel = (Graphics2D) g;
         ecranReel.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
-        ecranReel.drawImage(image, 0, 0, LARGEUR * ZOOM, HAUTEUR * ZOOM, null);
+        ecranReel.drawImage(image, 0, 0, LARGEUR * Reglages.zoom(), HAUTEUR * Reglages.zoom(), null);
     }
 }

@@ -86,7 +86,7 @@ class TourneeTest {
 
     @Test
     void plusDeViesCestPerdu() {
-        for (int i = 0; i < Joueur.VIES_AU_DEPART; i++) {
+        for (int i = 0; i < joueur.viesAuDepart(); i++) {
             joueur.etreTouche(true, niveau);
         }
         assertEquals(Tournee.Issue.PLUS_DE_VIES, tournee.issue());

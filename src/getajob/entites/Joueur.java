@@ -8,15 +8,15 @@ import java.awt.image.BufferedImage;
 import getajob.monde.Niveau;
 import getajob.moteur.Camera;
 import getajob.moteur.Clavier;
+import getajob.moteur.Reglages;
 import getajob.moteur.Ressources;
 
 /**
  * Le héros. Il marche au clavier, repousse les racketteurs (Espace), porte une commande et gagne de l'argent.
- * Il a trois vies ; après un coup, il est intouchable un court instant (il clignote) pour avoir le temps de fuir.
+ * Il a 5, 3 ou 2 vies selon la difficulté choisie dans les réglages ; après un coup, il est intouchable un court instant (il clignote) pour avoir le temps de fuir.
  */
 public class Joueur extends Personnage {
     public static final double VITESSE = 95;              // pixels par seconde
-    public static final int VIES_AU_DEPART = 3;
     private static final double DUREE_COUP = 0.22;          // la pose du coup de poing
     private static final double RECHARGE_COUP = 0.45;       // délai avant de pouvoir refrapper
     private static final double INTOUCHABLE = 1.5;          // après avoir été touché
@@ -24,7 +24,8 @@ public class Joueur extends Personnage {
     private static final double RECUL = 18;                 // en pixels, quand un racketteur l'attrape
 
     private final Clavier clavier;
-    private int vies = VIES_AU_DEPART;
+    private final int viesAuDepart = Reglages.difficulte().vies();
+    private int vies = viesAuDepart;
     private int argent;
     private boolean commande;
     private double pose;            // temps restant de la pose du coup
@@ -96,6 +97,10 @@ public class Joueur extends Personnage {
 
     public boolean porteUneCommande() {
         return commande;
+    }
+
+    public int viesAuDepart() {
+        return viesAuDepart;
     }
 
     public int vies() {

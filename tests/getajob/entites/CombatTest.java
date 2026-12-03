@@ -61,7 +61,7 @@ class CombatTest {
         joueur.placer(1085, 226);                      // à sa gauche, à portée de poing mais pas encore attrapé
         clavier.appuyer(KeyEvent.VK_SPACE);
         tour();
-        assertEquals(Joueur.VIES_AU_DEPART, joueur.vies(), "il a frappé avant d'être attrapé");
+        assertEquals(joueur.viesAuDepart(), joueur.vies(), "il a frappé avant d'être attrapé");
         assertEquals(Ennemi.Etat.ETOURDI, ennemi.etat());
         assertTrue(ennemi.x() > 1120, "repoussé vers la droite : " + ennemi.x());
         assertFalse(ennemi.peutAttraper(), "étourdi, il ne peut plus attraper personne");
@@ -73,10 +73,10 @@ class CombatTest {
         joueur.placer(1100, 226);
         ennemi.placer(1104, 226);
         tour();
-        assertEquals(Joueur.VIES_AU_DEPART - 1, joueur.vies());
+        assertEquals(joueur.viesAuDepart() - 1, joueur.vies());
         assertFalse(joueur.porteUneCommande(), "le sac est perdu");
         assertFalse(joueur.peutEtreTouche(), "il clignote : intouchable un instant");
         tour();
-        assertEquals(Joueur.VIES_AU_DEPART - 1, joueur.vies(), "pas deux vies d'un coup");
+        assertEquals(joueur.viesAuDepart() - 1, joueur.vies(), "pas deux vies d'un coup");
     }
 }

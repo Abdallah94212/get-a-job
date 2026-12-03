@@ -73,9 +73,9 @@ public final class Ressources {
         return obstacles;
     }
 
-    /** Joue ressources/sons/nom.wav une fois. Sans carte son (ou pendant les tests), le jeu continue en silence. */
+    /** Joue ressources/sons/nom.wav une fois. Son coupé dans les réglages, sans carte son ou pendant les tests : silence. */
     public static void jouerSon(String nom) {
-        if (GraphicsEnvironment.isHeadless()) {
+        if (GraphicsEnvironment.isHeadless() || !Reglages.son()) {
             return;
         }
         try {
