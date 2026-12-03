@@ -8,25 +8,27 @@ import java.util.List;
 
 import getajob.entites.Client;
 import getajob.entites.Ennemi;
-import getajob.entites.Entite;
 import getajob.entites.Joueur;
+import getajob.entites.Personnage;
 import getajob.moteur.Clavier;
 import getajob.moteur.Ressources;
 
 /**
- * Le niveau : l'avenue, ses obstacles, et tout ce qui y vit (le héros, les racketteurs, les clients).
- * Il sait dire si un endroit est libre (bloque), et fait vivre toutes les entités à chaque tour.
+ * 10. LE NIVEAU. C'est l'avenue : le décor, les obstacles, et tous les personnages qui y vivent.
+ * Il répond à une question : « est-ce que je peux marcher ici ? » (la méthode bloque).
  */
 public class Niveau {
-    public static final int LARGEUR = 4260;
-    private static final int X_MIN = 12;
-    private static final int X_MAX = 4250;
-    private static final int Y_MIN = 188;          // le pied des façades
-    private static final int Y_MAX = 264;          // le bord de la chaussée
+    public static final int LARGEUR = 4260;          // l'avenue fait 4 260 pixels de long
 
-    /** Devant la porte du Maître Poulet : c'est là qu'on prend les commandes. */
+    // les limites de la rue
+    private static final int BORD_GAUCHE = 18;       // le début de l'avenue
+    private static final int BORD_DROIT = 4244;      // la fin de l'avenue
+    private static final int FACADES = 191;          // on ne monte pas plus haut : il y a les murs
+    private static final int CHAUSSEE = 263;         // on ne descend pas plus bas : il y a la route
+
+    /** Devant le Maître Poulet : on y prend les commandes. */
     public static final Rectangle COMPTOIR = new Rectangle(556, 186, 40, 20);
-    /** Devant la porte du 12 : c'est chez le héros. */
+    /** Devant chez le héros : on y rentre à la fin. */
     public static final Rectangle CHEZ_TOI = new Rectangle(1178, 186, 40, 20);
 
     private final BufferedImage decor = Ressources.image("avenue");
@@ -36,12 +38,12 @@ public class Niveau {
     private final List<Ennemi> ennemis = new ArrayList<>();
 
     public Niveau(Clavier clavier) {
-        joueur = new Joueur(315, 216, clavier);       // sur le trottoir, devant la rangée de lampadaires
-        // les trois clients de la nuit, du plus proche au plus loin
+        joueur = new Joueur(315, 216, clavier);
+        // les trois clients, du plus proche au plus loin
         clients.add(new Client("Tata Lili", "p_cliente", 1640, 198, "Enfin ! Il est encore chaud, au moins ?"));
         clients.add(new Client("Monsieur Diallo", "p_vieux", 2700, 198, "Tu remercieras Youngssef. Et fais attention en redescendant."));
         clients.add(new Client("le garagiste", "p_client", 3900, 198, "Quarante, c'est ça ? Tiens. Et file, ils tournent dans le coin."));
-        // deux racketteurs au départ ; d'autres arrivent pendant la nuit (Tournee)
+        // deux racketteurs au départ (d'autres arrivent pendant la nuit)
         ajouterEnnemi(900, 1350, 226);
         ajouterEnnemi(2050, 2550, 236);
     }
@@ -50,44 +52,45 @@ public class Niveau {
         ennemis.add(new Ennemi(debutRonde, finRonde, y));
     }
 
-    /** Vrai si ces pieds sortent de la rue ou touchent un obstacle (un banc, un poteau, une voiture garée). */
-    public boolean bloque(Rectangle pieds) {
-        if (pieds.x < X_MIN || pieds.x + pieds.width > X_MAX || pieds.y < Y_MIN || pieds.y + pieds.height > Y_MAX) {
-            return true;
+    /** Vrai si un personnage ne peut pas poser ses pieds en (x, y). */
+    public boolean bloque(double x, double y) {
+        if (x < BORD_GAUCHE || x > BORD_DROIT) {
+            return true;                                     // au bout de l'avenue
         }
+        if (y < FACADES || y > CHAUSSEE) {
+            return true;                                     // contre un mur ou au bord de la route
+        }
+        Rectangle pieds = new Rectangle((int) x - 6, (int) y - 3, 12, 4);
         for (Rectangle obstacle : obstacles) {
             if (obstacle.intersects(pieds)) {
-                return true;
+                return true;                                 // un banc, un poteau, une voiture garée...
             }
         }
         return false;
     }
 
-    /** Un tour de vie pour tout le monde. Chacun sait ce qu'il doit faire : c'est sa méthode mettreAJour. */
+    /** Chaque personnage fait ce qu'il a à faire. Le niveau ne sait pas qui est qui : c'est le polymorphisme. */
     public void mettreAJour(double dt) {
-        for (Entite entite : entites()) {
-            entite.mettreAJour(dt, this);
+        for (Personnage personnage : personnages()) {
+            personnage.mettreAJour(dt, this);
         }
     }
 
-    /** Toutes les entités présentes (les clients servis sont rentrés chez eux). */
-    public List<Entite> entites() {
-        List<Entite> toutes = new ArrayList<>();
-        toutes.add(joueur);
-        toutes.addAll(ennemis);
+    /**
+     * Tous les personnages présents (sauf les clients déjà servis, rentrés chez eux).
+     * Ils sont rangés du plus haut au plus bas : on dessine d'abord ceux du fond, puis ceux de devant.
+     */
+    public List<Personnage> personnages() {
+        List<Personnage> tous = new ArrayList<>();
+        tous.add(joueur);
+        tous.addAll(ennemis);
         for (Client client : clients) {
             if (!client.servi()) {
-                toutes.add(client);
+                tous.add(client);
             }
         }
-        return toutes;
-    }
-
-    /** Les entités dans l'ordre où les dessiner : la plus haute (au fond, près des façades) d'abord. C'est la profondeur. */
-    public List<Entite> entitesDansLOrdreDeDessin() {
-        List<Entite> triees = entites();
-        triees.sort(Comparator.comparingDouble(Entite::y));
-        return triees;
+        tous.sort(Comparator.comparingDouble(Personnage::y));
+        return tous;
     }
 
     public Joueur joueur() {

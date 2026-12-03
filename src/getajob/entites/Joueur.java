@@ -11,25 +11,19 @@ import getajob.moteur.Clavier;
 import getajob.moteur.Ressources;
 
 /**
- * Le héros. Il marche au clavier, repousse les racketteurs (Espace), porte une commande et gagne de l'argent.
- * Il a trois vies ; après un coup, il est intouchable un court instant (il clignote) pour avoir le temps de fuir.
+ * 13. LE HÉROS. C'est un Personnage piloté au clavier.
+ * Il marche, il frappe (Espace), il porte une commande et gagne de l'argent. Il a 3 vies.
  */
 public class Joueur extends Personnage {
-    public static final double VITESSE = 95;              // pixels par seconde
+    public static final double VITESSE = 95;           // pixels par seconde
     public static final int VIES_AU_DEPART = 3;
-    private static final double DUREE_COUP = 0.22;          // la pose du coup de poing
-    private static final double RECHARGE_COUP = 0.45;       // délai avant de pouvoir refrapper
-    private static final double INTOUCHABLE = 1.5;          // après avoir été touché
-    private static final double DUREE_IMAGE_CHOC = 0.3;     // l'image du choc, au début de l'invincibilité
-    private static final double RECUL = 18;                 // en pixels, quand un racketteur l'attrape
 
     private final Clavier clavier;
     private int vies = VIES_AU_DEPART;
     private int argent;
-    private boolean commande;
-    private double pose;            // temps restant de la pose du coup
-    private double recharge;        // temps restant avant de pouvoir refrapper
-    private double intouchable;     // temps restant d'invincibilité
+    private boolean commande;            // vrai s'il porte un sac à livrer
+    private double coup;                 // plus que 0 : il est en train de frapper
+    private double intouchable;          // plus que 0 : il vient d'être attrapé, on ne peut pas le reprendre
 
     public Joueur(double x, double y, Clavier clavier) {
         super(x, y, "heros");
@@ -38,45 +32,41 @@ public class Joueur extends Personnage {
 
     @Override
     public void mettreAJour(double dt, Niveau niveau) {
-        pose -= dt;
-        recharge -= dt;
+        coup -= dt;
         intouchable -= dt;
-        int dx = clavier.directionX();
-        int dy = clavier.directionY();
-        if (!frappe()) {                                     // pendant un coup, on ne marche pas
-            deplacer(dx * VITESSE * dt, dy * VITESSE * 0.6 * dt, niveau);   // en profondeur, on avance moins vite
+        if (coup > 0) {
+            return;                                    // pendant un coup de poing, il ne marche pas
         }
-        animer(dt, !frappe() && (dx != 0 || dy != 0));
-        if (clavier.vientDAppuyer(KeyEvent.VK_SPACE) && recharge <= 0) {
+        double dx = clavier.directionX() * VITESSE * dt;
+        double dy = clavier.directionY() * VITESSE * 0.6 * dt;     // en profondeur, il va un peu moins vite
+        deplacer(dx, dy, niveau);
+        if (clavier.vientDAppuyer(KeyEvent.VK_SPACE)) {
             frapper(niveau);
         }
     }
 
-    /** Un coup de poing devant soi : chaque racketteur dans la zone du coup est repoussé et étourdi. */
+    /** Un coup de poing devant lui : chaque racketteur touché est étourdi 2 secondes. */
     private void frapper(Niveau niveau) {
-        pose = DUREE_COUP;
-        recharge = RECHARGE_COUP;
+        coup = 0.3;
         Ressources.jouerSon("coup_sourd");
-        Rectangle zone = zoneDeCoup();
+        Rectangle zoneDuCoup;
+        if (versDroite) {
+            zoneDuCoup = new Rectangle((int) x, (int) y - 8, 28, 12);
+        } else {
+            zoneDuCoup = new Rectangle((int) x - 28, (int) y - 8, 28, 12);
+        }
         for (Ennemi ennemi : niveau.ennemis()) {
-            if (zone.intersects(ennemi.contact())) {
-                ennemi.recevoirCoup(versDroite, niveau);
+            if (zoneDuCoup.intersects(ennemi.contact())) {
+                ennemi.etourdir(2.0);
             }
         }
     }
 
-    /** Devant le héros, à hauteur de ses pieds : 28 pixels dans la direction où il regarde. */
-    public Rectangle zoneDeCoup() {
-        int debut = versDroite ? (int) x : (int) x - 28;
-        return new Rectangle(debut, (int) y - 8, 28, 12);
-    }
-
-    /** Un racketteur l'a attrapé : une vie de moins, la commande perdue, et un petit recul. */
-    public void etreTouche(boolean coupVenantDeDroite, Niveau niveau) {
+    /** Un racketteur l'a attrapé : une vie de moins, et le sac est perdu. */
+    public void etreTouche() {
         vies--;
         commande = false;
-        intouchable = INTOUCHABLE;
-        deplacer(coupVenantDeDroite ? -RECUL : RECUL, 0, niveau);
+        intouchable = 1.5;
         Ressources.jouerSon("ui_refus");
     }
 
@@ -88,7 +78,7 @@ public class Joueur extends Personnage {
         commande = true;
     }
 
-    /** La commande est remise au client : il paie. */
+    /** Il donne la commande au client, qui le paie. */
     public void livrer(int prix) {
         commande = false;
         argent += prix;
@@ -106,31 +96,24 @@ public class Joueur extends Personnage {
         return argent;
     }
 
-    public boolean frappe() {
-        return pose > 0;
-    }
-
+    /** Le héros change d'image quand il frappe ou quand il vient d'être attrapé. */
     @Override
     protected BufferedImage image() {
-        if (frappe()) {
+        if (coup > 0) {
             return Ressources.image("heros_poing");
         }
-        if (intouchable > INTOUCHABLE - DUREE_IMAGE_CHOC) {
+        if (intouchable > 0) {
             return Ressources.image("heros_touche");
         }
         return super.image();
     }
 
+    /** Il se dessine comme tout le monde, plus le sac du Maître Poulet s'il en porte un. */
     @Override
     public void dessiner(Graphics2D g, Camera camera) {
-        if (intouchable > 0 && (int) (intouchable * 10) % 2 == 0) {
-            return;                                          // il clignote : une image sur deux, on ne le dessine pas
-        }
         super.dessiner(g, camera);
-        if (commande) {                                      // le sac du Maître Poulet, au bout du bras
-            BufferedImage sac = Ressources.image("sac_poulet");
-            int main = versDroite ? 6 : -6 - sac.getWidth();
-            g.drawImage(sac, (int) Math.round(x) + main - camera.x(), (int) Math.round(y) - 26, null);
+        if (commande) {
+            g.drawImage(Ressources.image("sac_poulet"), (int) x + 6 - camera.x(), (int) y - 26, null);
         }
     }
 }

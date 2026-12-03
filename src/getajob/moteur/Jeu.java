@@ -1,8 +1,8 @@
 package getajob.moteur;
 
 import java.awt.Dimension;
-import java.awt.Graphics2D;
 import java.awt.Graphics;
+import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import javax.swing.JPanel;
@@ -12,25 +12,22 @@ import getajob.ecrans.Ecran;
 import getajob.ecrans.EcranTitre;
 
 /**
- * Le jeu : la zone de dessin de la fenêtre, et la boucle de jeu.
+ * 2. LA BOUCLE DE JEU. 60 fois par seconde, le jeu fait deux choses :
+ *    - il met à jour l'écran courant (les personnages bougent, les règles s'appliquent) ;
+ *    - il le redessine.
  *
- * La boucle tourne environ 60 fois par seconde (un Timer Swing toutes les 16 ms). À chaque tour :
- *   1. on mesure le temps écoulé depuis le tour précédent (dt, en secondes) ;
- *   2. on met à jour l'écran courant : c'est la logique du jeu (déplacements, collisions, règles) ;
- *   3. on oublie les touches « juste appuyées » (elles ne comptent qu'un tour) ;
- *   4. on redessine.
- * Tout se passe dans le même fil (celui de Swing) : pas de problème de partage de données entre fils.
+ * L'écran courant peut être le titre, un récit ou la partie. Pour changer d'écran, on appelle changerEcran :
+ * c'est le design pattern State.
  *
- * Le jeu dessine dans une petite image de 480 x 270 pixels, agrandie 3 fois sans lissage : c'est le pixel art.
+ * Le jeu dessine dans une petite image de 480 x 270 pixels, puis l'agrandit 3 fois : c'est le pixel art.
  */
 public class Jeu extends JPanel {
     public static final int LARGEUR = 480;
     public static final int HAUTEUR = 270;
     public static final int ZOOM = 3;
 
-    private final BufferedImage image = new BufferedImage(LARGEUR, HAUTEUR, BufferedImage.TYPE_INT_RGB);
+    private final BufferedImage dessin = new BufferedImage(LARGEUR, HAUTEUR, BufferedImage.TYPE_INT_RGB);
     private final Clavier clavier = new Clavier();
-    private final Timer boucle = new Timer(16, evenement -> tour());
     private Ecran ecran;
     private long dernierTour;
 
@@ -41,13 +38,14 @@ public class Jeu extends JPanel {
         ecran = new EcranTitre(this);
     }
 
+    /** Lance la boucle : un tour toutes les 16 millisecondes, soit environ 60 tours par seconde. */
     public void demarrer() {
         dernierTour = System.nanoTime();
-        boucle.start();
+        new Timer(16, evenement -> tour()).start();
         requestFocusInWindow();
     }
 
-    /** Un tour de boucle. dt est plafonné à 1/20 s : après un blocage, le monde ne fait pas un saut énorme. */
+    /** Un tour de boucle. dt = le temps passé depuis le tour d'avant, en secondes (environ 0,016). */
     private void tour() {
         long maintenant = System.nanoTime();
         double dt = Math.min((maintenant - dernierTour) / 1_000_000_000.0, 0.05);
@@ -57,7 +55,6 @@ public class Jeu extends JPanel {
         repaint();
     }
 
-    /** Passe à un autre écran (titre, récit, partie) : c'est ainsi que le jeu change d'état. */
     public void changerEcran(Ecran nouveau) {
         ecran = nouveau;
     }
@@ -66,14 +63,13 @@ public class Jeu extends JPanel {
         return clavier;
     }
 
+    /** Swing appelle cette méthode pour dessiner : on dessine l'écran en petit, puis on l'agrandit. */
     @Override
     protected void paintComponent(Graphics g) {
-        Graphics2D pinceau = image.createGraphics();
+        Graphics2D pinceau = dessin.createGraphics();
         pinceau.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
         ecran.dessiner(pinceau);
         pinceau.dispose();
-        Graphics2D ecranReel = (Graphics2D) g;
-        ecranReel.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
-        ecranReel.drawImage(image, 0, 0, LARGEUR * ZOOM, HAUTEUR * ZOOM, null);
+        g.drawImage(dessin, 0, 0, LARGEUR * ZOOM, HAUTEUR * ZOOM, null);
     }
 }

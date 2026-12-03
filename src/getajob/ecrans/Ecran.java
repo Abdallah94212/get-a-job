@@ -8,8 +8,9 @@ import getajob.moteur.Jeu;
 import getajob.moteur.Ressources;
 
 /**
- * Un écran du jeu : le titre, un récit, ou la partie. Le jeu n'en affiche qu'un à la fois ; passer de l'un à l'autre,
- * c'est changer d'état (Jeu.changerEcran). Chaque écran sait se mettre à jour et se dessiner à sa façon.
+ * 6. UN ÉCRAN. Le jeu montre un seul écran à la fois : le titre, un récit ou la partie.
+ * Chaque écran sait faire deux choses, chacun à sa façon : se mettre à jour et se dessiner.
+ * C'est une classe abstraite : on ne crée jamais un « Ecran » tout court, seulement ses sous-classes.
  */
 public abstract class Ecran {
     protected static final Color ORANGE = new Color(240, 122, 26);
@@ -27,11 +28,11 @@ public abstract class Ecran {
 
     public abstract void dessiner(Graphics2D g);
 
-    /** Écrit un texte centré horizontalement (y est la ligne de base du texte). */
+    /** Écrit un texte au milieu de l'écran, à la hauteur y. */
     protected static void ecrireAuCentre(Graphics2D g, String texte, int y, float taille, Color couleur) {
         g.setFont(Ressources.police(taille));
-        int largeur = g.getFontMetrics().stringWidth(texte);
         g.setColor(couleur);
+        int largeur = g.getFontMetrics().stringWidth(texte);
         g.drawString(texte, (Jeu.LARGEUR - largeur) / 2, y);
     }
 }

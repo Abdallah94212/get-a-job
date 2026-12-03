@@ -1,74 +1,97 @@
 package getajob.entites;
 
-import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
 
 import getajob.monde.Niveau;
-import getajob.moteur.Animation;
 import getajob.moteur.Camera;
 import getajob.moteur.Ressources;
 
 /**
- * Une entité qui marche : elle a deux images de marche, regarde à gauche ou à droite, et ne traverse pas les obstacles.
- * Le héros, les racketteurs et les clients sont des personnages ; ce qui les distingue, c'est QUI décide de leurs pas
- * (le clavier, une petite intelligence, ou personne) : c'est dans leurs sous-classes.
+ * 12. UN PERSONNAGE. La classe mère du héros (Joueur), des racketteurs (Ennemi) et des clients (Client).
+ *
+ * Ce qui est PAREIL pour tous est écrit ici une seule fois : la position, la marche, le dessin, le contact.
+ * Ce qui est DIFFÉRENT est écrit dans chaque sous-classe : la méthode mettreAJour, c'est-à-dire
+ * « qu'est-ce que je fais maintenant ? ». C'est l'héritage et le polymorphisme.
+ *
+ * (x, y) est la position des PIEDS : x le long de l'avenue, y du mur (en haut) vers la route (en bas).
  */
-public abstract class Personnage extends Entite {
-    private final Animation marche;
+public abstract class Personnage {
+    protected double x;
+    protected double y;
     protected boolean versDroite = true;
+    private final BufferedImage pas1;          // deux images de marche, qui alternent
+    private final BufferedImage pas2;
+    private double distanceMarchee;
 
     protected Personnage(double x, double y, String sprite) {
-        super(x, y);
-        marche = new Animation(0.17, Ressources.image(sprite), Ressources.image(sprite + "_2"));
+        this.x = x;
+        this.y = y;
+        pas1 = Ressources.image(sprite);
+        pas2 = Ressources.image(sprite + "_2");
     }
 
-    /**
-     * Essaie de se déplacer de (dx, dy). On teste chaque axe séparément : si x est bloqué par un obstacle mais pas y,
-     * le personnage glisse le long de l'obstacle au lieu de rester collé.
-     */
+    /** Ce que fait le personnage pendant dt secondes. Chaque sous-classe le fait à sa façon. */
+    public abstract void mettreAJour(double dt, Niveau niveau);
+
+    /** Avance de dx et dy, sauf si c'est bloqué. On essaie x puis y : contre un obstacle, on glisse le long. */
     protected void deplacer(double dx, double dy, Niveau niveau) {
-        if (dx != 0 && !niveau.bloque(piedsEn(x + dx, y))) {
+        if (!niveau.bloque(x + dx, y)) {
             x += dx;
         }
-        if (dy != 0 && !niveau.bloque(piedsEn(x, y + dy))) {
+        if (!niveau.bloque(x, y + dy)) {
             y += dy;
         }
-        if (dx != 0) {
-            versDroite = dx > 0;
+        if (dx > 0) {
+            versDroite = true;
         }
-    }
-
-    /** Le petit rectangle des pieds, s'ils étaient en (px, py) : c'est lui qu'on teste contre les obstacles. */
-    private Rectangle piedsEn(double px, double py) {
-        return new Rectangle((int) px - 6, (int) py - 3, 12, 4);
-    }
-
-    /** Fait marcher (ou arrête) l'animation selon que le personnage bouge ce tour-ci. */
-    protected void animer(double dt, boolean bouge) {
-        if (bouge) {
-            marche.avancer(dt);
-        } else {
-            marche.recommencer();
+        if (dx < 0) {
+            versDroite = false;
         }
+        distanceMarchee += Math.abs(dx) + Math.abs(dy);
     }
 
-    @Override
+    /** L'image à montrer : on change d'image de marche tous les 10 pixels parcourus. */
     protected BufferedImage image() {
-        return marche.imageCourante();
+        if ((int) (distanceMarchee / 10) % 2 == 0) {
+            return pas1;
+        }
+        return pas2;
     }
 
-    /** Une ombre au sol, puis l'image : telle quelle vers la droite, retournée (largeur négative) vers la gauche. */
-    @Override
+    /** Dessine le personnage debout sur ses pieds. S'il va vers la gauche, l'image est retournée. */
     public void dessiner(Graphics2D g, Camera camera) {
-        g.setColor(new Color(0, 0, 0, 90));
-        g.fillOval((int) Math.round(x) - 9 - camera.x(), (int) Math.round(y) - 3, 18, 5);
+        BufferedImage img = image();
+        int gauche = (int) x - img.getWidth() / 2 - camera.x();
+        int haut = (int) y - img.getHeight();
         if (versDroite) {
-            super.dessiner(g, camera);
+            g.drawImage(img, gauche, haut, null);
         } else {
-            BufferedImage img = image();
-            g.drawImage(img, ecranX(img, camera) + img.getWidth(), ecranY(img), -img.getWidth(), img.getHeight(), null);
+            g.drawImage(img, gauche + img.getWidth(), haut, -img.getWidth(), img.getHeight(), null);
         }
+    }
+
+    /** Le petit rectangle autour des pieds : deux personnages se touchent quand leurs rectangles se croisent. */
+    public Rectangle contact() {
+        return new Rectangle((int) x - 9, (int) y - 6, 18, 8);
+    }
+
+    public boolean touche(Personnage autre) {
+        return contact().intersects(autre.contact());
+    }
+
+    /** Pose le personnage à un autre endroit (utile pour les tests). */
+    public void placer(double nouveauX, double nouveauY) {
+        x = nouveauX;
+        y = nouveauY;
+    }
+
+    public double x() {
+        return x;
+    }
+
+    public double y() {
+        return y;
     }
 }

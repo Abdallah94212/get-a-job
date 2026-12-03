@@ -4,7 +4,11 @@ import javax.swing.JFrame;
 
 import getajob.moteur.Jeu;
 
-/** Point d'entrée du programme : ouvre la fenêtre, y place le jeu, puis démarre la boucle de jeu. */
+/**
+ * 1. LE DÉPART. On ouvre une fenêtre, on met le jeu dedans, et on lance la boucle de jeu.
+ *
+ * Pour lire le code dans l'ordre : Main, puis moteur, ecrans, monde et enfin entites.
+ */
 public class Main {
     public static void main(String[] args) {
         Jeu jeu = new Jeu();

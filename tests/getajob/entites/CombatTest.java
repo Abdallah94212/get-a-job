@@ -56,14 +56,13 @@ class CombatTest {
     }
 
     @Test
-    void unCoupDePoingLEtourditEtLeRepousse() {
+    void unCoupDePoingLEtourdit() {
         ennemi.placer(1108, 226);
         joueur.placer(1085, 226);                      // à sa gauche, à portée de poing mais pas encore attrapé
         clavier.appuyer(KeyEvent.VK_SPACE);
         tour();
         assertEquals(Joueur.VIES_AU_DEPART, joueur.vies(), "il a frappé avant d'être attrapé");
         assertEquals(Ennemi.Etat.ETOURDI, ennemi.etat());
-        assertTrue(ennemi.x() > 1120, "repoussé vers la droite : " + ennemi.x());
         assertFalse(ennemi.peutAttraper(), "étourdi, il ne peut plus attraper personne");
     }
 
@@ -75,7 +74,7 @@ class CombatTest {
         tour();
         assertEquals(Joueur.VIES_AU_DEPART - 1, joueur.vies());
         assertFalse(joueur.porteUneCommande(), "le sac est perdu");
-        assertFalse(joueur.peutEtreTouche(), "il clignote : intouchable un instant");
+        assertFalse(joueur.peutEtreTouche(), "intouchable un instant : il peut fuir");
         tour();
         assertEquals(Joueur.VIES_AU_DEPART - 1, joueur.vies(), "pas deux vies d'un coup");
     }
