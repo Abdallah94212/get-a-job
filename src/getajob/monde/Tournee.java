@@ -6,28 +6,31 @@ import getajob.entites.Joueur;
 import getajob.moteur.Ressources;
 
 /**
- * Les règles de la nuit. Le Niveau dit OÙ sont les choses ; la Tournee dit CE QUI COMPTE :
- *   - l'heure tourne, de 23 h à 6 h (2 minutes de jeu par seconde réelle) ;
- *   - on prend une commande au Maître Poulet, on la livre au client suivant : 40 euros ;
- *   - un racketteur qui attrape le héros lui coûte une vie et la commande ;
- *   - après trois livraisons, il faut rentrer chez soi pour payer le loyer (120 euros).
- * Victoire : rentré avec les 120 euros avant 6 h. Défaite : plus de vies, ou 6 h sonne.
+ * 11. LES RÈGLES DE LA NUIT. Le Niveau dit OÙ sont les choses ; la Tournee dit CE QUI COMPTE.
+ *    - L'heure tourne, de 23 h à 6 h.
+ *    - On prend une commande au Maître Poulet, on la livre au client : 40 euros.
+ *    - Un racketteur qui attrape le héros lui prend une vie et la commande.
+ *    - Après trois livraisons, on rentre chez soi payer le loyer (120 euros).
+ * On gagne si on rentre avec 120 euros avant 6 h. On perd s'il n'y a plus de vies, ou s'il est 6 h.
  */
 public class Tournee {
+    /** Ce qu'il faut faire maintenant. */
     public enum Etape { CHERCHER_LA_COMMANDE, LIVRER, RENTRER }
+
+    /** Comment ça se termine (ou pas encore). */
     public enum Issue { EN_COURS, VICTOIRE, PLUS_DE_VIES, TROP_TARD }
 
     public static final int LOYER = 120;
     public static final int PRIX_D_UNE_LIVRAISON = 40;
-    public static final double DEBUT = 23 * 60;            // en minutes : 23 h 00
-    public static final double FIN = 30 * 60;              // 6 h 00, le lendemain
-    public static final double MINUTES_PAR_SECONDE = 2.0;
+    private static final double DEBUT = 23 * 60;             // 23 h, en minutes
+    private static final double FIN = 30 * 60;               // 6 h du matin (24 h + 6 h), en minutes
+    private static final double MINUTES_PAR_SECONDE = 2;     // une seconde de jeu = 2 minutes de nuit
 
     private final Niveau niveau;
     private double minutes = DEBUT;
     private int livraisons;
     private String message = "";
-    private double dureeDuMessage;
+    private double tempsDuMessage;
 
     public Tournee(Niveau niveau) {
         this.niveau = niveau;
@@ -36,27 +39,28 @@ public class Tournee {
 
     public void mettreAJour(double dt) {
         minutes += dt * MINUTES_PAR_SECONDE;
-        dureeDuMessage -= dt;
+        tempsDuMessage -= dt;
         Joueur joueur = niveau.joueur();
-        verifierLesRacketteurs(joueur);
+
+        // 1. un racketteur attrape le héros ?
+        for (Ennemi ennemi : niveau.ennemis()) {
+            if (ennemi.peutAttraper() && joueur.peutEtreTouche() && ennemi.touche(joueur)) {
+                joueur.etreTouche();
+                ennemi.etourdir(1.0);                        // il attend une seconde : le héros peut fuir
+                annoncer("Ils t'ont attrapé ! Tu perds une vie, et le sac.");
+            }
+        }
+
+        // 2. le héros prend une commande au comptoir ?
         if (etape() == Etape.CHERCHER_LA_COMMANDE && joueur.contact().intersects(Niveau.COMPTOIR)) {
             joueur.prendreCommande();
             Ressources.jouerSon("objectif");
             annoncer("Old Geto : « C'est pour " + clientActuel().nom() + ". Et tu traînes pas. »");
-        } else if (etape() == Etape.LIVRER && joueur.touche(clientActuel())) {
-            livrer(joueur, clientActuel());
         }
-    }
 
-    /** Un contact avec un racketteur qui n'est pas étourdi, et le héros n'est pas en train de clignoter : il est attrapé. */
-    private void verifierLesRacketteurs(Joueur joueur) {
-        for (Ennemi ennemi : niveau.ennemis()) {
-            if (ennemi.peutAttraper() && joueur.peutEtreTouche() && ennemi.touche(joueur)) {
-                boolean avaitLeSac = joueur.porteUneCommande();
-                joueur.etreTouche(ennemi.x() > joueur.x(), niveau);
-                ennemi.apresAvoirAttrape();
-                annoncer(avaitLeSac ? "Ils t'ont pris le sac. Retourne au Maître Poulet." : "Aïe. Ne reste pas là.");
-            }
+        // 3. le héros livre le client ?
+        if (etape() == Etape.LIVRER && joueur.touche(clientActuel())) {
+            livrer(joueur, clientActuel());
         }
     }
 
@@ -65,30 +69,34 @@ public class Tournee {
         client.servir();
         livraisons++;
         Ressources.jouerSon("tel_argent");
-        annoncer(Character.toUpperCase(client.nom().charAt(0)) + client.nom().substring(1) + " : « " + client.phrase() + " »");
-        // la nouvelle a fait le tour : un racketteur de plus se poste plus loin dans l'avenue
+        annoncer(client.nom() + " : « " + client.phrase() + " »");
+        // après chaque livraison, un racketteur de plus arrive dans l'avenue
         if (livraisons == 1) {
             niveau.ajouterEnnemi(2850, 3300, 230);
-        } else if (livraisons == 2) {
+        }
+        if (livraisons == 2) {
             niveau.ajouterEnnemi(1500, 2100, 220);
         }
     }
 
-    /** Où en est la nuit. */
+    /** Ce qu'il faut faire maintenant : chercher une commande, la livrer, ou rentrer. */
     public Etape etape() {
-        if (livraisons >= niveau.clients().size()) {
+        if (livraisons == niveau.clients().size()) {
             return Etape.RENTRER;
         }
-        return niveau.joueur().porteUneCommande() ? Etape.LIVRER : Etape.CHERCHER_LA_COMMANDE;
+        if (niveau.joueur().porteUneCommande()) {
+            return Etape.LIVRER;
+        }
+        return Etape.CHERCHER_LA_COMMANDE;
     }
 
     /** La partie continue, ou elle est finie : gagnée ou perdue. */
     public Issue issue() {
         Joueur joueur = niveau.joueur();
-        if (joueur.vies() <= 0) {
+        if (joueur.vies() == 0) {
             return Issue.PLUS_DE_VIES;
         }
-        if (etape() == Etape.RENTRER && joueur.argent() >= LOYER && joueur.contact().intersects(Niveau.CHEZ_TOI)) {
+        if (etape() == Etape.RENTRER && joueur.contact().intersects(Niveau.CHEZ_TOI)) {
             return Issue.VICTOIRE;
         }
         if (minutes >= FIN) {
@@ -97,50 +105,59 @@ public class Tournee {
         return Issue.EN_COURS;
     }
 
-    /** Le client qui attend la prochaine commande. */
+    /** Le client qui attend sa commande. */
     public Client clientActuel() {
-        return niveau.clients().get(Math.min(livraisons, niveau.clients().size() - 1));
+        int numero = Math.min(livraisons, niveau.clients().size() - 1);
+        return niveau.clients().get(numero);
     }
 
-    /** L'abscisse de l'endroit où aller maintenant : pour la flèche qui guide le joueur. */
+    /** Où aller maintenant (une position x dans l'avenue). */
     public double destination() {
-        return switch (etape()) {
-            case CHERCHER_LA_COMMANDE -> Niveau.COMPTOIR.getCenterX();
-            case LIVRER -> clientActuel().x();
-            case RENTRER -> Niveau.CHEZ_TOI.getCenterX();
-        };
+        if (etape() == Etape.CHERCHER_LA_COMMANDE) {
+            return Niveau.COMPTOIR.getCenterX();
+        }
+        if (etape() == Etape.LIVRER) {
+            return clientActuel().x();
+        }
+        return Niveau.CHEZ_TOI.getCenterX();
     }
 
-    /** La phrase de l'objectif, affichée en haut de l'écran. */
+    /** La phrase en haut de l'écran. */
     public String objectif() {
-        return switch (etape()) {
-            case CHERCHER_LA_COMMANDE -> "PRENDS UNE COMMANDE AU MAÎTRE POULET";
-            case LIVRER -> "LIVRE " + clientActuel().nom().toUpperCase();
-            case RENTRER -> "RENTRE CHEZ TOI PAYER LA RÉGIE";
-        };
+        if (etape() == Etape.CHERCHER_LA_COMMANDE) {
+            return "PRENDS UNE COMMANDE AU MAÎTRE POULET";
+        }
+        if (etape() == Etape.LIVRER) {
+            return "LIVRE " + clientActuel().nom().toUpperCase();
+        }
+        return "RENTRE CHEZ TOI PAYER LE LOYER";
     }
 
-    /** L'heure, « 23:40 ». */
+    /** L'heure, par exemple « 23:40 ». */
     public String heure() {
         int total = (int) minutes % (24 * 60);
         return String.format("%02d:%02d", total / 60, total % 60);
     }
 
+    /** Affiche un message en bas de l'écran pendant 4 secondes. */
     private void annoncer(String texte) {
         message = texte;
-        dureeDuMessage = 4.5;
+        tempsDuMessage = 4;
     }
 
-    /** Le dernier message, tant qu'il est affiché ; une chaîne vide sinon. */
+    /** Le message en cours, ou rien s'il est fini. */
     public String message() {
-        return dureeDuMessage > 0 ? message : "";
+        if (tempsDuMessage > 0) {
+            return message;
+        }
+        return "";
     }
 
     public int livraisons() {
         return livraisons;
     }
 
-    /** Pour les tests : avancer l'horloge sans attendre. */
+    /** Pour les tests : avancer l'heure sans attendre. */
     void avancerLHorloge(double minutesDePlus) {
         minutes += minutesDePlus;
     }

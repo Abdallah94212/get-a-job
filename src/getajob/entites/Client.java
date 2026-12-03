@@ -3,8 +3,8 @@ package getajob.entites;
 import getajob.monde.Niveau;
 
 /**
- * Un client qui attend sa commande devant chez lui. Il ne marche pas : il se tourne vers le héros quand celui-ci approche.
- * Une fois servi, il dit sa phrase et rentre (il disparaît du niveau).
+ * 15. UN CLIENT. C'est un Personnage qui ne marche pas : il attend sa commande devant chez lui,
+ * et regarde le héros. Une fois servi, il rentre chez lui (il disparaît de l'avenue).
  */
 public class Client extends Personnage {
     private final String nom;
@@ -17,10 +17,10 @@ public class Client extends Personnage {
         this.phrase = phrase;
     }
 
+    /** Il se tourne vers le héros. */
     @Override
     public void mettreAJour(double dt, Niveau niveau) {
         versDroite = niveau.joueur().x() > x;
-        animer(dt, false);
     }
 
     public void servir() {

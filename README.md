@@ -13,11 +13,11 @@ Un beat'em up de rue vu de trois quarts, mêlé à un jeu de livraison contre la
 ## Lancer le jeu
 
 Il suffit d'un **JDK 17 ou plus récent**. Le jeu n'utilise aucune bibliothèque externe ; JUnit sert uniquement aux tests.
-Les commandes se lancent depuis la racine du projet :
+Depuis la racine du projet :
 
 ```bash
 bash lancer.sh      # compile le jeu puis l'ouvre
-bash tester.sh      # compile le jeu et les tests, puis lance les 17 tests JUnit
+bash tester.sh      # compile le jeu et les tests, puis lance les 15 tests JUnit
 ```
 
 Dans VS Code, avec l'extension *Extension Pack for Java*, F5 lance le jeu.
@@ -33,37 +33,52 @@ get-a-job-lite/
 ├── lancer.sh          compile et lance le jeu
 ├── tester.sh          compile et lance les tests
 │
-├── src/getajob/       LE CODE DU JEU
-│   ├── Main.java      point d'entrée : ouvre la fenêtre et démarre le jeu
-│   ├── moteur/        la mécanique de base, indépendante de l'histoire
-│   ├── entites/       les personnages de l'avenue
-│   ├── monde/         le niveau et les règles de la nuit
-│   └── ecrans/        titre, récit, partie
+├── src/getajob/       LE CODE DU JEU, en 4 parties
+│   ├── Main.java      le départ : ouvre la fenêtre
+│   ├── moteur/        partie 1 : la boucle de jeu, le clavier, les fichiers, la caméra
+│   ├── ecrans/        partie 2 : le titre, les récits, la partie
+│   ├── monde/         partie 3 : l'avenue et les règles de la nuit
+│   └── entites/       partie 4 : les personnages (héros, racketteurs, clients)
 │
-├── tests/getajob/     LES TESTS (mêmes packages que le code testé)
+├── tests/getajob/     LES TESTS
 │
-├── ressources/        CE QUE LE JEU CHARGE AU LANCEMENT
-│   ├── images/        décor de l'avenue et sprites des personnages
+├── ressources/        CE QUE LE JEU CHARGE
+│   ├── images/        décor et personnages
 │   ├── sons/          effets sonores
 │   ├── polices/       police Barlow Condensed et sa licence
-│   └── obstacles.txt  rectangles au sol infranchissables
+│   └── obstacles.txt  les obstacles de l'avenue (bancs, poteaux, voitures)
 │
 ├── docs/              DOCUMENTATION
-│   ├── UML.md                diagrammes de classes, d'états et de séquence
-│   └── get-a-job-reveal.pdf  diaporama de la présentation
+│   ├── UML.md                les diagrammes
+│   └── get-a-job-reveal.pdf  le diaporama de la présentation
 │
 ├── lib/               JUnit 5, utilisé seulement par tester.sh
 └── .vscode/           configuration de VS Code (F5 et tâches)
 ```
 
-| Package | Rôle | Classes |
-|---|---|---|
-| `moteur` | Boucle de jeu, clavier, caméra, animation, chargement des fichiers | `Jeu`, `Clavier`, `Camera`, `Animation`, `Ressources`, `Reglages` |
-| `entites` | Tout ce qui vit dans l'avenue | `Entite`, `Personnage`, `Joueur`, `Ennemi`, `Client` |
-| `monde` | Où sont les choses, et les règles de la nuit | `Niveau`, `Tournee` |
-| `ecrans` | Les états du jeu, un écran à la fois | `Ecran`, `EcranTitre`, `EcranReglages`, `EcranRecit`, `EcranPartie` |
+---
 
-Chaque package contient un `package-info.java` qui résume son rôle.
+## Lire le code dans l'ordre
+
+Le code se lit dans l'ordre où le jeu s'exécute. Chaque fichier commence par son numéro.
+
+| N° | Fichier | Ce qu'il fait |
+|---|---|---|
+| 1 | `Main` | Ouvre la fenêtre et lance le jeu |
+| 2 | `moteur/Jeu` | La boucle de jeu : 60 fois par seconde, mettre à jour puis dessiner l'écran courant |
+| 3 | `moteur/Clavier` | Retient les touches tenues et les touches qu'on vient d'enfoncer |
+| 4 | `moteur/Ressources` | Lit les images, la police, les obstacles et les sons |
+| 5 | `moteur/Camera` | Garde le héros au milieu de l'écran |
+| 6 | `ecrans/Ecran` | La classe mère de tous les écrans |
+| 7 | `ecrans/EcranTitre` | Le menu : JOUER ou QUITTER |
+| 8 | `ecrans/EcranRecit` | Un texte sur fond noir : l'introduction et les fins |
+| 9 | `ecrans/EcranPartie` | La partie : réunit le niveau, les règles et la caméra |
+| 10 | `monde/Niveau` | L'avenue : le décor, les obstacles, les personnages |
+| 11 | `monde/Tournee` | Les règles : commandes, argent, heure, victoire, défaite |
+| 12 | `entites/Personnage` | La classe mère de tous les personnages |
+| 13 | `entites/Joueur` | Le héros, piloté au clavier |
+| 14 | `entites/Ennemi` | Un racketteur, qui décide seul (machine à états) |
+| 15 | `entites/Client` | Un client qui attend sa commande |
 
 ---
 
@@ -95,56 +110,69 @@ Face à un racketteur, deux possibilités :
 |---|---|
 | Flèches, ZQSD ou WASD | Marcher (le long de l'avenue, et en profondeur vers les façades ou la chaussée) |
 | Espace | Coup de poing |
-| Flèches haut et bas | Choisir dans les menus (titre, réglages) |
-| Entrée | Valider (menus, récits) |
+| Flèches haut et bas | Choisir JOUER ou QUITTER sur l'écran titre |
+| Entrée | Valider (titre, récits) |
 | Échap | Pause ; pendant la pause, Q pour abandonner |
 
 ---
 
 ## Architecture
 
-Deux hiérarchies d'héritage structurent le jeu :
+Deux familles de classes, chacune avec une classe mère :
 
 ```
-Entite (abstraite)               position au sol, zone de contact, dessin
- └─ Personnage (abstraite)       animation de marche, déplacement avec collisions, ombre, miroir
-     ├─ Joueur                   piloté au clavier : coup de poing, vies, argent, commande
-     ├─ Ennemi                   machine à états : PATROUILLE, POURSUITE, ETOURDI
-     └─ Client                   attend sa commande et se tourne vers le joueur
+Personnage (abstraite)      position, marche, collisions, dessin
+ ├─ Joueur                  piloté au clavier : marcher, frapper
+ ├─ Ennemi                  décide seul : PATROUILLE, POURSUITE, ETOURDI
+ └─ Client                  attend sa commande et regarde le héros
 
-Ecran (abstraite)                un état du jeu : mettreAJour + dessiner
- ├─ EcranTitre                   menu : jouer, réglages, quitter
- ├─ EcranReglages                son, difficulté (nombre de vies), taille de la fenêtre
- ├─ EcranRecit                   texte ligne par ligne : introduction et fins
- └─ EcranPartie                  possède le Niveau, la Tournee et la Camera
+Ecran (abstraite)           un écran du jeu : mettreAJour + dessiner
+ ├─ EcranTitre              le menu
+ ├─ EcranRecit              l'introduction et les fins
+ └─ EcranPartie             la partie
 ```
 
-Les responsabilités sont séparées :
-- **`Niveau`** sait où sont les choses et si un endroit est libre ;
-- **`Tournee`** applique les règles : étapes, argent, heure, victoire et défaites ;
-- **`EcranPartie`** relie les deux et affiche la partie.
+Chaque classe a un seul rôle :
+- **`Niveau`** sait où sont les choses ;
+- **`Tournee`** applique les règles ;
+- **`EcranPartie`** relie les deux et dessine la partie.
 
-Les règles ne dépendent pas de l'affichage : elles sont testées sans ouvrir de fenêtre.
-
-Les diagrammes de classes, d'états et de séquence sont dans **[docs/UML.md](docs/UML.md)**.
+Les diagrammes UML sont dans **[docs/UML.md](docs/UML.md)**.
 
 ---
 
-## Les fondamentaux du jeu 2D dans le code
+## La programmation orientée objet dans le code
+
+| Notion | Où | En une phrase |
+|---|---|---|
+| **Classe et objet** | `new Client(...)` dans `Niveau` | Une classe est un modèle ; `new` en fabrique un exemplaire. Trois clients = trois objets de la même classe. |
+| **Encapsulation** | les champs `private` de `Joueur` | Les vies et l'argent ne se changent que par des méthodes (`etreTouche`, `livrer`). |
+| **Héritage** | `Joueur extends Personnage` | Ce qui est commun (marcher, se dessiner) est écrit une fois, dans la classe mère. |
+| **Classe abstraite** | `Personnage`, `Ecran` | On ne crée jamais un « Personnage » tout court, seulement un Joueur, un Ennemi ou un Client. |
+| **Polymorphisme** | `Niveau.mettreAJour` | Le niveau appelle `mettreAJour` sur chaque personnage, et chacun réagit à sa façon. |
+
+## Les design patterns
+
+| Pattern | Où | En une phrase |
+|---|---|---|
+| **Game Loop** | `Jeu.tour()` | 60 fois par seconde : mettre à jour, puis dessiner. |
+| **State** | `Ecran`, `Jeu.changerEcran` | Le jeu affiche l'écran courant ; changer d'écran, c'est changer d'état. |
+| **Machine à états** | `Ennemi.Etat` | Un racketteur est toujours dans un seul état, qui décide de ce qu'il fait. |
+| **Cache** | `Ressources.image` | Une image n'est lue qu'une fois, puis gardée en mémoire. |
+
+---
+
+## Les fondamentaux du jeu 2D
 
 | Fondamental | Où | Principe |
 |---|---|---|
-| **Boucle de jeu** | `Jeu.tour()` | Un `javax.swing.Timer` toutes les 16 ms (environ 60 tours par seconde). Mise à jour, puis rendu. |
-| **Temps** | `Jeu.tour()` | `dt` est mesuré avec `System.nanoTime()` et plafonné à 0,05 s. Les vitesses sont en pixels par seconde, multipliées par `dt`. |
-| **Rendu** | `Jeu.paintComponent`, `EcranPartie.dessiner` | Le jeu dessine dans une image de 480×270, agrandie trois fois sans lissage. Ordre : décor, entités triées par profondeur, interface. |
-| **Coordonnées et caméra** | `Entite`, `Camera` | Avenue de 4 260 pixels. Position à l'écran = position dans le monde − `camera.x()`. La caméra reste dans les limites du décor. |
-| **Clavier** | `Clavier` | `tenue()` pour les actions continues (marcher), `vientDAppuyer()` pour les actions ponctuelles (frapper, valider). |
-| **Entités** | `entites/` | Héritage `Entite` → `Personnage` → `Joueur` / `Ennemi` / `Client`. `Niveau.mettreAJour` les fait toutes vivre par polymorphisme. |
-| **Collisions** | `Personnage.deplacer`, `Niveau.bloque`, `Entite.touche` | Rectangles au sol. Chaque axe est testé séparément : bloqué sur un axe, le personnage glisse sur l'autre. |
-| **Interactions** | `Tournee.mettreAJour`, `Joueur.frapper` | Comptoir : prendre la commande. Client : livrer. Racketteur : perdre une vie. Coup de poing : étourdir. |
-| **Animations** | `Animation`, `Personnage.animer` | Deux images de marche alternées toutes les 0,17 s, des poses pour le coup et le choc, un clignotement d'invincibilité. |
-| **États** | `Ecran`, `Ennemi.Etat`, `Tournee.Etape` | États du jeu (écrans), du racketteur (machine à états) et de la progression de la nuit. |
-| **Victoire et défaite** | `Tournee.issue()` | `EN_COURS`, `VICTOIRE`, `PLUS_DE_VIES` ou `TROP_TARD`. L'écran de partie passe au récit de fin correspondant. |
+| **Boucle et temps** | `Jeu.tour()` | `dt` = temps écoulé depuis le tour d'avant. Déplacement = vitesse × `dt` : même vitesse sur tous les ordinateurs. |
+| **Rendu** | `Jeu.paintComponent`, `EcranPartie.dessiner` | Image de 480×270 agrandie 3 fois. On dessine le décor, puis les personnages du fond vers l'avant, puis le bandeau. |
+| **Caméra** | `Camera` | Position à l'écran = position dans l'avenue − `camera.x()`. |
+| **Clavier** | `Clavier` | `tenue()` pour marcher, `vientDAppuyer()` pour frapper une seule fois. |
+| **Collisions** | `Niveau.bloque`, `Personnage.deplacer`, `Personnage.touche` | Des rectangles autour des pieds. On teste x puis y : contre un obstacle, on glisse le long. |
+| **Animation** | `Personnage.image` | Deux images de marche qui alternent tous les 10 pixels parcourus. |
+| **Victoire et défaite** | `Tournee.issue()` | `EN_COURS`, `VICTOIRE`, `PLUS_DE_VIES` ou `TROP_TARD`. |
 
 ---
 
@@ -154,10 +182,9 @@ Les diagrammes de classes, d'états et de séquence sont dans **[docs/UML.md](do
 |---|---|---|
 | `DeplacementTest` | 5 | Vitesse, immobilité, obstacle, glissement le long d'un obstacle, bords de la rue |
 | `CombatTest` | 4 | Ronde, poursuite, coup de poing qui étourdit, héros attrapé |
-| `ReglagesTest` | 2 | La difficulté décide du nombre de vies (5, 3 ou 2), et passe de l'une à l'autre en boucle |
 | `TourneeTest` | 6 | Début de la nuit, paiement d'une livraison, client non payé sans commande, victoire, défaite à 6 h, défaite sans vies |
 
-Les tests utilisent les vraies classes du jeu. Ils simulent le clavier et font avancer le temps par pas de 1/60 s, comme la boucle de jeu.
+Les tests utilisent les vraies classes du jeu, sans ouvrir de fenêtre : ils simulent le clavier et font avancer le temps.
 
 ---
 

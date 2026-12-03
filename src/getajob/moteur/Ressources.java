@@ -4,8 +4,8 @@ import java.awt.Font;
 import java.awt.GraphicsEnvironment;
 import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
+import java.io.File;
 import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -18,11 +18,10 @@ import javax.sound.sampled.Clip;
 import javax.sound.sampled.LineEvent;
 
 /**
- * Tout ce que le jeu lit sur le disque, dans le dossier ressources/ : les images, la police, les obstacles, les sons.
- * Chaque image n'est lue qu'une fois, puis gardée en mémoire (un cache) : on la redemande à chaque image du jeu.
+ * 4. LES FICHIERS DU JEU. Tout ce qu'on lit dans le dossier ressources/ : images, police, obstacles, sons.
+ * Une image n'est lue qu'une seule fois, puis gardée en mémoire (un cache) : c'est plus rapide.
  */
 public final class Ressources {
-    private static final Path DOSSIER = Path.of("ressources");
     private static final Map<String, BufferedImage> IMAGES = new HashMap<>();
     private static Font police;
 
@@ -31,32 +30,33 @@ public final class Ressources {
 
     /** L'image ressources/images/nom.png. */
     public static BufferedImage image(String nom) {
-        return IMAGES.computeIfAbsent(nom, n -> {
+        if (!IMAGES.containsKey(nom)) {
             try {
-                return ImageIO.read(DOSSIER.resolve("images").resolve(n + ".png").toFile());
+                IMAGES.put(nom, ImageIO.read(new File("ressources/images/" + nom + ".png")));
             } catch (IOException e) {
-                throw new UncheckedIOException("Image introuvable : " + n, e);
+                throw new RuntimeException("Image introuvable : " + nom, e);
             }
-        });
+        }
+        return IMAGES.get(nom);
     }
 
-    /** La police du jeu (Barlow Condensed), à la taille voulue en pixels. */
+    /** La police du jeu, à la taille voulue. */
     public static Font police(float taille) {
         if (police == null) {
             try {
-                police = Font.createFont(Font.TRUETYPE_FONT, DOSSIER.resolve("polices/BarlowCondensed-SemiBold.ttf").toFile());
+                police = Font.createFont(Font.TRUETYPE_FONT, new File("ressources/polices/BarlowCondensed-SemiBold.ttf"));
             } catch (Exception e) {
-                police = new Font(Font.SANS_SERIF, Font.BOLD, 12);    // sans le fichier, une police du système
+                police = new Font(Font.SANS_SERIF, Font.BOLD, 12);     // si le fichier manque : une police de l'ordinateur
             }
         }
         return police.deriveFont(taille);
     }
 
-    /** Les obstacles du décor : une ligne "x1 y1 x2 y2" par rectangle, au sol. Les lignes en # sont des commentaires. */
+    /** Les obstacles du décor. Chaque ligne du fichier : « x1 y1 x2 y2 ». Les lignes qui commencent par # sont ignorées. */
     public static List<Rectangle> obstacles() {
         List<Rectangle> obstacles = new ArrayList<>();
         try {
-            for (String ligne : Files.readAllLines(DOSSIER.resolve("obstacles.txt"))) {
+            for (String ligne : Files.readAllLines(Path.of("ressources/obstacles.txt"))) {
                 if (ligne.isBlank() || ligne.startsWith("#")) {
                     continue;
                 }
@@ -68,27 +68,27 @@ public final class Ressources {
                 obstacles.add(new Rectangle(x1, y1, x2 - x1, y2 - y1));
             }
         } catch (IOException e) {
-            throw new UncheckedIOException("obstacles.txt introuvable", e);
+            throw new RuntimeException("obstacles.txt introuvable", e);
         }
         return obstacles;
     }
 
-    /** Joue ressources/sons/nom.wav une fois. Son coupé dans les réglages, sans carte son ou pendant les tests : silence. */
+    /** Joue le son ressources/sons/nom.wav. Si le son ne marche pas (ou pendant les tests), le jeu continue sans. */
     public static void jouerSon(String nom) {
-        if (GraphicsEnvironment.isHeadless() || !Reglages.son()) {
+        if (GraphicsEnvironment.isHeadless()) {
             return;
         }
         try {
             Clip clip = AudioSystem.getClip();
-            clip.open(AudioSystem.getAudioInputStream(DOSSIER.resolve("sons").resolve(nom + ".wav").toFile()));
-            clip.addLineListener(e -> {
-                if (e.getType() == LineEvent.Type.STOP) {
-                    clip.close();                      // le son est fini : on rend la ressource au système
+            clip.open(AudioSystem.getAudioInputStream(new File("ressources/sons/" + nom + ".wav")));
+            clip.addLineListener(evenement -> {
+                if (evenement.getType() == LineEvent.Type.STOP) {
+                    clip.close();                                // le son est fini : on le range
                 }
             });
             clip.start();
         } catch (Exception e) {
-            // un son qui ne se joue pas ne doit jamais arrêter la partie
+            // pas de son : tant pis, on continue
         }
     }
 }
